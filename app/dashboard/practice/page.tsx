@@ -19,10 +19,17 @@ export default function Practice() {
         setIsModalOpen(true);
     };
 
+    const handleDeleteExam = () => {
+        window.location.reload();
+    };
+
     return (
         <div className="w-full flex flex-col gap-6 max-w-[1400px] mx-auto pb-10">
             <LastPracticeSummary />
-            <PracticeHub onStartPractice={handleStartPractice} />
+            <PracticeHub
+                onStartPractice={handleStartPractice}
+                onDeleteExam={handleDeleteExam}
+            />
 
             <StartPracticeModal
                 isOpen={isModalOpen}

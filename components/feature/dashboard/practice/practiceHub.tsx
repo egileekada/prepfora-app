@@ -48,6 +48,7 @@ export interface ActiveExamSession {
 
 interface PracticeHubProps {
     onStartPractice?: (subject: SubjectCardData) => void;
+    onDeleteExam?: (id: string) => void;
 }
 
 // Helpers for subject and exam matching
@@ -84,7 +85,7 @@ const normalizeExamKey = (exam: string): string => {
     return raw;
 };
 
-export default function PracticeHub({ onStartPractice }: PracticeHubProps = {}) {
+export default function PracticeHub({ onStartPractice, onDeleteExam }: PracticeHubProps = {}) {
     const router = useRouter();
     const { selectedExam: navbarExam, selectedExamName: navbarExamName } = useDashboardExam();
 
@@ -102,9 +103,10 @@ export default function PracticeHub({ onStartPractice }: PracticeHubProps = {}) 
     const SESSIONS_PER_PAGE = 10;
     const [sessionExamFilter, setSessionExamFilter] = useState<string>("All");
     const [sessionPage, setSessionPage] = useState<number>(1);
+    const [sessionToDelete, setSessionToDelete] = useState<ActiveExamSession | null>(null);
 
     // Fetch user profile and examinations from backend GET /examination
-    const { useGetUserExaminations } = useExam();
+    const { useGetUserExaminations, deleteExamination } = useExam();
     const { useGetProfile } = useUser();
     const { data: userProfile } = useGetProfile();
 
@@ -126,6 +128,7 @@ export default function PracticeHub({ onStartPractice }: PracticeHubProps = {}) 
             page: sessionPage,
             limit: SESSIONS_PER_PAGE,
             exam_type: apiExamType,
+            type: "practice",
         },
         {
             name: ["user_examinations_paginated"],
@@ -141,6 +144,7 @@ export default function PracticeHub({ onStartPractice }: PracticeHubProps = {}) 
         {
             user_id: userId,
             limit: 100,
+            type: "practice",
         },
         {
             name: ["user_examinations_summary"],
@@ -462,6 +466,42 @@ export default function PracticeHub({ onStartPractice }: PracticeHubProps = {}) 
         );
     };
 
+    const handleConfirmDelete = async () => {
+        if (!sessionToDelete) return;
+        const deletedId = sessionToDelete.id;
+        try {
+            await deleteExamination.mutateAsync(deletedId);
+            if (typeof window !== "undefined") {
+                try {
+                    const stored = localStorage.getItem("prepfora_recent_examinations");
+                    if (stored) {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            const updated = parsed.filter((item: any) => item?.id !== deletedId);
+                            localStorage.setItem("prepfora_recent_examinations", JSON.stringify(updated));
+                        }
+                    }
+                    localStorage.removeItem(`prepfora_exam_answers_${deletedId}`);
+                } catch (err) {
+                    console.error("Failed to clean up local storage on delete", err);
+                }
+            }
+            setLocalExams((prev) => prev.filter((item) => item.id !== deletedId));
+            setSessionToDelete(null);
+
+            if (onDeleteExam) {
+                onDeleteExam(deletedId);
+            }
+
+            // Refresh the page to remove the deleted examination
+            setTimeout(() => {
+                window.location.reload();
+            }, 300);
+        } catch (err) {
+            console.error("Delete examination error:", err);
+        }
+    };
+
     return (
         <section className="w-full flex flex-col gap-6 mt-6 pb-12">
             {/* Header */}
@@ -568,26 +608,54 @@ export default function PracticeHub({ onStartPractice }: PracticeHubProps = {}) 
                                     </div>
                                 </div>
 
-                                {/* Continue / Retake Button */}
-                                <button
-                                    type="button"
-                                    onClick={() => handleResumeDirect(session)}
-                                    className="w-full h-9 rounded-xl bg-primary-300 hover:bg-primary-400 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
-                                >
-                                    <span>{session.percent === 100 ? "Retake Practice" : "Resume Practice"}</span>
-                                    <svg
-                                        width="14"
-                                        height="14"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2.5"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
+                                {/* Continue / Retake & Delete Buttons */}
+                                <div className="w-full flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleResumeDirect(session)}
+                                        className="flex-1 h-9 rounded-xl bg-primary-300 hover:bg-primary-400 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
                                     >
-                                        <polyline points="9 18 15 12 9 6" />
-                                    </svg>
-                                </button>
+                                        <span>{session.percent === 100 ? "Retake Practice" : "Resume Practice"}</span>
+                                        <svg
+                                            width="14"
+                                            height="14"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2.5"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <polyline points="9 18 15 12 9 6" />
+                                        </svg>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSessionToDelete(session);
+                                        }}
+                                        title="Delete Examination"
+                                        className="h-9 w-9 rounded-xl border border-neutral-200 hover:border-red-200 hover:bg-red-50 text-neutral-400 hover:text-red-600 transition-colors flex items-center justify-center cursor-pointer shadow-2xs active:scale-[0.96] flex-shrink-0"
+                                        aria-label="Delete examination"
+                                    >
+                                        <svg
+                                            width="15"
+                                            height="15"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <polyline points="3 6 5 6 21 6" />
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                            <line x1="10" y1="11" x2="10" y2="17" />
+                                            <line x1="14" y1="11" x2="14" y2="17" />
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
                         ))}
                     </div>
@@ -795,6 +863,104 @@ export default function PracticeHub({ onStartPractice }: PracticeHubProps = {}) 
                         btnText="Reset Filters"
                         onClick={handleClearFilters}
                     />
+                </div>
+            )}
+            {/* Delete Examination Confirmation Alert Modal */}
+            {sessionToDelete && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
+                    onClick={() => {
+                        if (!deleteExamination.isPending) setSessionToDelete(null);
+                    }}
+                >
+                    <div
+                        className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-neutral-100 flex flex-col items-center text-center gap-4 animate-in zoom-in-95 duration-200"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Warning Alert Icon */}
+                        <div className="w-14 h-14 rounded-full bg-red-50 border border-red-100 flex items-center justify-center text-red-500">
+                            <svg
+                                width="28"
+                                height="28"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                                <line x1="12" y1="9" x2="12" y2="13" />
+                                <line x1="12" y1="17" x2="12.01" y2="17" />
+                            </svg>
+                        </div>
+
+                        {/* Heading & Details */}
+                        <div className="flex flex-col gap-1.5">
+                            <h3 className="text-lg font-bold text-neutral-900">
+                                Delete Examination Session?
+                            </h3>
+                            <p className="text-sm text-neutral-600 leading-relaxed">
+                                Are you sure you want to delete your{" "}
+                                <span className="font-semibold text-neutral-800">
+                                    {sessionToDelete.subjectTitle} ({sessionToDelete.exam_type.toUpperCase()})
+                                </span>{" "}
+                                practice session?
+                            </p>
+                        </div>
+
+                        {/* Alert / Warning Box */}
+                        <div className="w-full bg-red-50/70 border border-red-100 rounded-2xl p-3.5 text-xs text-red-700 text-left flex items-start gap-2.5">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="flex-shrink-0 mt-0.5 text-red-500"
+                            >
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="8" x2="12" y2="12" />
+                                <line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                            <span>
+                                <strong>Warning:</strong> All {sessionToDelete.total_questions_answered} answered question(s), your recorded score ({sessionToDelete.total_score}), and progress ({sessionToDelete.percent}%) will be permanently deleted. This action cannot be undone.
+                            </span>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="w-full flex items-center gap-3 mt-2">
+                            <button
+                                type="button"
+                                disabled={deleteExamination.isPending}
+                                onClick={() => setSessionToDelete(null)}
+                                className="flex-1 h-11 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={deleteExamination.isPending}
+                                onClick={handleConfirmDelete}
+                                className="flex-1 h-11 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs"
+                            >
+                                {deleteExamination.isPending ? (
+                                    <>
+                                        <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                                        </svg>
+                                        <span>Deleting...</span>
+                                    </>
+                                ) : (
+                                    <span>Delete Examination</span>
+                                )}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
         </section>

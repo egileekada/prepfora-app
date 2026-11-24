@@ -15,6 +15,7 @@ export interface PracticeConfig {
     subjectName: string;
     subjectDisplayName: string;
     subjects: SelectedSubjectItem[];
+    type: "practice";
     examType: string;
     year: string;
     school: string;
@@ -444,6 +445,7 @@ export default function StartPracticeModal({
                 subjectName: effectivePrimaryName,
                 subjectDisplayName: effectiveDisplayTitle,
                 subjects: activeSubjects,
+                type: "practice",
                 examType: selectedExamType,
                 year: selectedYear,
                 school: isSchoolRequired ? selectedSchool : "",
@@ -466,7 +468,9 @@ export default function StartPracticeModal({
                         subject: effectivePrimaryName,
                         subjects: activeSubjects.map((s) => s.name).join(","),
                         subjectTitle: effectiveDisplayTitle,
-                        type: selectedExamType.toLowerCase(),
+                        type: "practice",
+                        mode: "practice",
+                        exam_type: selectedExamType.toLowerCase(),
                         year: selectedYear,
                         limit: String(effectiveTotalCount),
                         perSubject: String(questionCount),

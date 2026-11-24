@@ -1,3 +1,5 @@
+import { IExaminationReturn } from "@/types/exam";
+
 export type ExamCurriculumCode = "jamb" | "waec" | "post_utme" | "neco";
 
 export interface ExamCurriculum {
@@ -20,6 +22,7 @@ export interface ExamHistoryItem {
     score: string;
     scoreColor: "green" | "red";
     examCode: ExamCurriculumCode;
+    rawExam?: IExaminationReturn;
 }
 
 export interface SectionScore {
