@@ -62,7 +62,7 @@ export default function Footer() {
                         </div>
                     </motion.div>
                     <motion.div className=" flex items-center gap-4 " variants={fadeUp} transition={{ duration: 0.6, ease: "easeOut" }}>
-                        <button className=" cursor-pointer " onClick={() => router.push("/policy")} ><CustomText type="body-lg">Privacy Policy</CustomText></button>
+                        <button className=" cursor-pointer " onClick={() => router.push("/privacy")} ><CustomText type="body-lg">Privacy Policy</CustomText></button>
                         <button className=" cursor-pointer " onClick={() => router.push("/terms")} >
                             <CustomText type="body-lg">
                                 Terms and Conditions

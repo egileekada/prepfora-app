@@ -16,5 +16,7 @@ export const URLS = {
     QUESTION: "/questions",
     SUBJECT: "/subjects",
     EXAMINATION: "/examination",
+    LEADERBOARD: "/leaderboard",
+    LEADERBOARD_ME: "/leaderboard/me",
 };
 
