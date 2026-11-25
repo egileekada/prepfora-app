@@ -8,6 +8,7 @@ type TermSection = {
     list?: string[];
 };
 
+
 const termsContent: TermSection[] = [
     {
         content: [
