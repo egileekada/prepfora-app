@@ -5,11 +5,47 @@ import { MOCK_PERFORMANCE_STATS, PerformanceStat } from "./performanceTypes";
 
 interface PerformanceStatsProps {
     stats?: PerformanceStat[];
+    rank?: number | null;
+    totalStudents?: number | null;
+    prepPoints?: number | null;
+    streak?: number | null;
 }
 
 export default function PerformanceStats({
-    stats = MOCK_PERFORMANCE_STATS,
+    stats: propStats,
+    rank,
+    totalStudents,
+    prepPoints,
+    streak,
 }: PerformanceStatsProps) {
+    const stats = React.useMemo(() => {
+        const base = propStats || MOCK_PERFORMANCE_STATS;
+        return base.map((item) => {
+            if (item.iconType === "rank" && rank !== undefined) {
+                const total = totalStudents || 30000;
+                return {
+                    ...item,
+                    value: rank && rank > 0 ? `#${rank}` : "Unranked",
+                    subUnit: `/${total.toLocaleString()} Students`,
+                    footerText: rank && rank > 0 ? (rank <= 10 ? "Top 10 PrepChamp!" : "Keep practicing to climb!") : "Take an exam to earn rank",
+                };
+            }
+            if (item.iconType === "points" && prepPoints !== undefined && prepPoints !== null) {
+                return {
+                    ...item,
+                    value: prepPoints.toLocaleString(),
+                    subUnit: "points",
+                };
+            }
+            if (item.iconType === "streak" && streak !== undefined && streak !== null) {
+                return {
+                    ...item,
+                    value: String(streak),
+                };
+            }
+            return item;
+        });
+    }, [propStats, rank, totalStudents, prepPoints, streak]);
     const renderIcon = (type: PerformanceStat["iconType"]) => {
         if (type === "rank") {
             return (

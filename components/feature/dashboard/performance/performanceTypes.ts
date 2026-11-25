@@ -21,6 +21,12 @@ export interface LeaderboardUser {
     name: string;
     points: number;
     avatarUrl?: string;
+    university?: string | null;
+    state?: string | null;
+    isCurrentUser?: boolean;
+    bestScore?: number;
+    averageScore?: number;
+    totalExams?: number;
 }
 
 export const MOCK_PERFORMANCE_STATS: PerformanceStat[] = [

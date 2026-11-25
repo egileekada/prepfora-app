@@ -7,7 +7,7 @@ import { URLS } from "@/config/urls";
 import { IAuthUser } from "@/types/auth";
 // import { IWaitlist } from "@/types/waitlist";
 import { fetchUnsecureData } from "@/config/api";
-import { useMutation, useQueries } from "@tanstack/react-query";
+import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
@@ -27,6 +27,7 @@ import {
 const useExam = () => {
 
     const router = useRouter()
+    const queryClient = useQueryClient();
 
     const validationSchema = Yup.object({
         first_name: Yup.string()
@@ -269,6 +270,24 @@ const useExam = () => {
         onError: (error: AxiosError<ApiErrorResponse>) => handleApiError(error),
     });
 
+    const deleteExamination = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await httpService.delete<{
+                success: boolean;
+                message: string;
+                data: IExaminationReturn;
+            }>(`${URLS.EXAMINATION}/${id}`);
+            return response.data;
+        },
+        onError: (error: AxiosError<ApiErrorResponse>) => handleApiError(error),
+        onSuccess: (data) => {
+            showSuccess(data?.message || "Examination deleted successfully");
+            queryClient.invalidateQueries({ queryKey: [URLS.EXAMINATION] });
+            queryClient.invalidateQueries({ queryKey: ["user_examinations_paginated"] });
+            queryClient.invalidateQueries({ queryKey: ["user_examinations_summary"] });
+        },
+    });
+
     const useGetUserExaminations = (
         params?: {
             user_id?: string;
@@ -376,6 +395,7 @@ const useExam = () => {
         useGetExaminationById,
         createExamination,
         updateExamination,
+        deleteExamination,
         setPage,
         page
     };

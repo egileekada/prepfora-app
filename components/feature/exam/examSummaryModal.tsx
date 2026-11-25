@@ -17,6 +17,7 @@ interface ExamSummaryModalProps {
     prepPoints?: number;
     results?: QuestionResult[];
     focusAreas?: string[];
+    onViewCorrections?: (questionNumber?: number) => void;
 }
 
 const DEFAULT_RESULTS: QuestionResult[] = [
@@ -51,6 +52,7 @@ export default function ExamSummaryModal({
     prepPoints = 20,
     results = DEFAULT_RESULTS,
     focusAreas = ["Quadratic Equations", "Integration", "Differentiation"],
+    onViewCorrections,
 }: ExamSummaryModalProps) {
     const router = useRouter();
 
@@ -59,6 +61,15 @@ export default function ExamSummaryModal({
     const handlePracticeMore = () => {
         onClose();
         router.push("/dashboard/practice");
+    };
+
+    const handleViewCorrections = (questionNum?: number) => {
+        onClose();
+        if (onViewCorrections) {
+            onViewCorrections(questionNum);
+        } else {
+            router.push(`/exams/corrections${questionNum ? `?q=${questionNum}` : ""}`);
+        }
     };
 
     return (
@@ -133,12 +144,15 @@ export default function ExamSummaryModal({
                             if (res.status === "skipped") badgeBg = "bg-[#F59E0B]";
 
                             return (
-                                <div
+                                <button
                                     key={res.number}
-                                    className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-xs select-none ${badgeBg}`}
+                                    type="button"
+                                    onClick={() => handleViewCorrections(res.number)}
+                                    className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-xs select-none cursor-pointer hover:opacity-90 transition-opacity ${badgeBg}`}
+                                    title={`View correction for question ${res.number} (${res.status})`}
                                 >
                                     {res.number}
-                                </div>
+                                </button>
                             );
                         })}
                     </div>
@@ -214,8 +228,27 @@ export default function ExamSummaryModal({
                                 </div>
                             </div>
 
-                            {/* Action Button */}
-                            <div className="flex justify-end pt-1">
+                            {/* Action Buttons */}
+                            <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => handleViewCorrections()}
+                                    className="w-full sm:w-auto bg-[#10B981] hover:bg-emerald-600 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+                                >
+                                    <svg
+                                        width="15"
+                                        height="15"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                    Review Corrections
+                                </button>
                                 <button
                                     type="button"
                                     onClick={handlePracticeMore}
