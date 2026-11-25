@@ -100,7 +100,7 @@ function MockExamContent() {
                 subjectLimits
             )}&subjectTitle=${encodeURIComponent(
                 subjectTitle
-            )}&type=${encodeURIComponent(
+            )}&type=mock&mode=mock&exam_type=${encodeURIComponent(
                 examTypeSlug
             )}&year=${encodeURIComponent(
                 yearParam

@@ -3,6 +3,7 @@ import { CustomText } from "@/components/ui";
 
 type TermSection = {
     title?: string;
+    subtitle?: string;
     content?: string[];
     list?: string[];
 };
@@ -11,188 +12,324 @@ const termsContent: TermSection[] = [
     {
         content: [
             "Welcome to Prepfora.",
-            'These Terms and Conditions ("Terms") govern your access to and use of the Prepfora website, web application, products, features, content, and services (collectively, the "Service").',
-            'Prepfora is operated by [LEGAL COMPANY NAME], a company registered in [JURISDICTION], with its registered address at [ADDRESS] ("Prepfora", "we", "us", or "our").',
-            "By creating an account, accessing, or using Prepfora, you agree to these Terms. If you do not agree with these Terms, you should not use the Service.",
-            "If you are under the age of 18, you should review these Terms with your parent or legal guardian. By allowing you to use Prepfora, your parent or legal guardian agrees to these Terms on your behalf where required by applicable law.",
+            'These Terms and Conditions (“Terms”) govern your use of Prepfora\'s website, mobile application, learning platform and related services (collectively, the “Services”).',
+            "By creating an account, purchasing a plan or using Prepfora, you agree to these Terms. If you are a minor, a parent or legal guardian must provide any consent required by applicable law.",
+            "Please also read our Privacy Policy, which explains how we collect, use and protect personal data.",
+        ],
+    },
+    {
+        title: "Important Things to Know",
+        content: [
+            "Before using Prepfora, please understand that:",
+        ],
+        list: [
+            "Prepfora is an exam-preparation and educational support platform.",
+            "We do not guarantee examination scores, grades, admission, scholarships or other academic outcomes.",
+            "Readiness scores and personalized recommendations are preparation tools, not official predictions or substitutes for the complete examination syllabus.",
+            "Practice questions and mock examinations are for preparation purposes; we do not guarantee that Prepfora questions will appear in an actual examination.",
+            "Unless expressly stated otherwise, Prepfora is not affiliated with or endorsed by JAMB, WAEC, NECO, universities or other examination bodies.",
+            "Your statutory rights as a consumer are not excluded by these Terms.",
         ],
     },
     {
         title: "1. About Prepfora",
         content: [
-            "Prepfora is an online exam preparation platform designed to help students prepare for examinations through practice questions, mock examinations, performance analysis, progress tracking, rewards, and related educational tools.",
-            "Prepfora may support examinations including, but not limited to:",
+            "Prepfora is an educational technology platform designed to help students prepare for examinations including JAMB/UTME, WAEC, NECO and Post-UTME examinations.",
+            "Depending on your plan and the features currently available, Prepfora may provide:",
         ],
         list: [
-            "JAMB",
-            "WAEC",
-            "NECO",
-            "GCE",
-            "Post-UTME",
-            "Other examinations that may be added in the future",
+            "CBT practice and mock examinations;",
+            "practice questions and explanations;",
+            "personalized study plans and recommendations;",
+            "progress and performance tracking;",
+            "readiness scores and preparation insights;",
+            "study resources;",
+            "PrepPoints and rewards; and",
+            "other educational tools introduced from time to time.",
         ],
     },
     {
         content: [
-            "The examinations, examination bodies, names, logos, questions, and other related materials belong to their respective owners unless expressly stated otherwise.",
-            "Prepfora is an independent educational platform and is not affiliated with, endorsed by, or officially connected to JAMB, WAEC, NECO, or any other examination body unless expressly stated.",
+            "Features may differ between free and paid plans and may evolve as Prepfora develops.",
         ],
     },
     {
-        title: "2. Eligibility",
+        title: "2. Eligibility and Students Under 18",
         content: [
-            "You must provide accurate information when creating your Prepfora account.",
-            "If you are under 18, you may use Prepfora only with the involvement or consent of a parent or legal guardian where required by applicable law.",
-            "Parents or legal guardians are responsible for ensuring that minors under their care use the Service appropriately.",
-            "You must not create an account using another person's identity or provide false information about your age, identity, examination, or academic information.",
+            "Prepfora may be used by students who are under 18.",
+            "Where applicable law requires parental or guardian consent before a minor may create an account, purchase a service or have personal data processed, the required consent must be obtained.",
+            "Parents and guardians who authorize a minor to use Prepfora should review these Terms and our Privacy Policy and, where appropriate, supervise the minor's use of the Services.",
+            "We may use reasonable age or parental-consent verification measures where required for legal, privacy or safety purposes.",
+            "Further information about how we handle children's personal data is provided in our Privacy Policy.",
         ],
     },
     {
-        title: "3. Your Account",
+        title: "3. Accounts and Account Security",
         content: [
-            "Some Prepfora features require you to create an account.",
-            "You are responsible for:",
+            "You may need an account to access certain Prepfora features.",
+            "You agree to:",
         ],
         list: [
-            "Providing accurate account information.",
-            "Keeping your login credentials confidential.",
-            "Protecting access to your account.",
-            "Not allowing another person to use your account.",
-            "Informing us if you believe your account has been compromised.",
+            "provide accurate information;",
+            "keep your login details secure;",
+            "not sell, transfer or improperly share your account;",
+            "not impersonate another person; and",
+            "notify us if you reasonably believe your account has been accessed without authorization.",
         ],
     },
     {
         content: [
-            "You are responsible for activity carried out through your account unless the activity resulted from circumstances outside your reasonable control.",
-            "We reserve the right to suspend or terminate accounts that violate these Terms.",
+            "We may request additional verification where we reasonably suspect fraud, unauthorized access or misuse.",
         ],
     },
     {
-        title: "4. Using Prepfora",
+        title: "4. Educational Services, Recommendations and Exam Results",
         content: [
-            "You may use Prepfora for your personal, non-commercial educational purposes.",
-            "You may:",
+            "Prepfora provides educational tools to support examination preparation. Your results, however, depend on many factors outside our control.",
+        ],
+    },
+    {
+        subtitle: "No Guarantee of Results",
+        content: [
+            "Prepfora does not guarantee:",
         ],
         list: [
-            "Practice questions.",
-            "Take available mock examinations.",
-            "Review your answers and performance.",
-            "Track your progress.",
-            "Earn PrepPoints and badges.",
-            "Redeem eligible PrepPoints for Prep Credits where available.",
-            "Use features included in your selected plan.",
+            "any particular JAMB/UTME score;",
+            "any particular WAEC or NECO grade;",
+            "any particular Post-UTME result;",
+            "admission to an educational institution;",
+            "a scholarship; or",
+            "any other specific academic outcome.",
         ],
     },
     {
         content: [
-            "You must not:",
+            "Performance information provided by Prepfora should therefore not be interpreted as a promise of future examination results.",
+        ],
+    },
+    {
+        subtitle: "Readiness Scores and Performance Insights",
+        content: [
+            "Prepfora may provide readiness scores, progress indicators and other performance insights based on available information such as practice results, mock examinations, study activity and topic coverage.",
+            "A Prepfora readiness score is an internal preparation indicator. It is not an official examination assessment, guaranteed prediction or assurance of your actual examination result.",
+        ],
+    },
+    {
+        subtitle: "Personalized Recommendations",
+        content: [
+            "Prepfora may recommend subjects, topics, questions or revision activities based on your activity and performance.",
+            "These recommendations are intended to help you prioritize your preparation. They do not replace the complete applicable examination syllabus or mean that topics not recommended by Prepfora can safely be ignored.",
+        ],
+    },
+    {
+        subtitle: "Practice Questions and Mock Examinations",
+        content: [
+            "Prepfora's practice questions, CBT exercises and mock examinations are provided for educational and preparation purposes.",
+            "We do not guarantee that:",
         ],
         list: [
-            "Copy, reproduce, sell, distribute, or commercially exploit Prepfora content without permission.",
-            "Scrape or automatically collect questions or other content from the platform.",
-            "Attempt to reverse engineer or interfere with the Service.",
-            "Circumvent access restrictions or payment requirements.",
-            "Create multiple accounts to abuse rewards or other platform benefits.",
-            "Manipulate scores, streaks, PrepPoints, badges, or other platform systems.",
-            "Use bots, scripts, automated tools, or other methods to artificially generate activity.",
-            "Upload malicious code or material.",
-            "Attempt to gain unauthorized access to another user's account or Prepfora's systems.",
+            "Prepfora questions will appear in an actual examination;",
+            "a Prepfora mock examination will exactly reproduce an official examination; or",
+            "your Prepfora performance will match your actual examination result.",
         ],
     },
     {
-        title: "5. Exam Preparation Content",
+        title: "5. Examination Bodies and Third Parties",
         content: [
-            "Prepfora provides practice questions, past questions, mock examinations, explanations, performance information, and other educational content.",
-            "Content may be organized by examination and examination year where applicable.",
-            "We aim to provide accurate and useful educational content, but we do not guarantee that:",
+            "Prepfora may refer to JAMB, WAEC, NECO, universities and other organizations to identify examinations for which we provide preparation support.",
+            "Unless we expressly announce an official partnership, such references do not mean that Prepfora is affiliated with, sponsored by, approved by or endorsed by those organizations.",
+            "JAMB, WAEC, NECO and other third-party names and trademarks belong to their respective owners.",
+        ],
+    },
+    {
+        title: "6. Paid Plans and Payments",
+        content: [
+            "Some Prepfora Services may be free while others require payment.",
+            "Before payment, we will provide the material information applicable to your purchase, including, where relevant:",
         ],
         list: [
-            "Every question is error-free.",
-            "Every answer or explanation is completely accurate.",
-            "Every examination question will appear on your actual examination.",
-            "Practicing on Prepfora will result in a particular examination score.",
-            "Prepfora's content will exactly match the examination you eventually take.",
+            "the price;",
+            "what the plan includes;",
+            "the duration of access;",
+            "whether access expires;",
+            "whether payment is one-time or recurring; and",
+            "any applicable renewal or material usage conditions.",
         ],
     },
     {
         content: [
-            "Students should use Prepfora as a preparation tool and should continue to rely on official examination bodies for official examination information, rules, dates, requirements, and results.",
+            "The information presented at checkout forms part of the terms of your purchase.",
+            "Where a plan automatically renews, the recurring nature of the payment and applicable renewal conditions will be disclosed before purchase as required by law.",
+            "Payments may be processed by third-party payment providers. You must use a payment method you are authorized to use.",
+            "If payment fails, is reversed, charged back or is reasonably suspected of fraud, we may temporarily restrict the corresponding paid access while the matter is investigated.",
         ],
     },
     {
-        title: "6. AI-Powered Features",
+        title: "7. Refunds and Cancellations",
         content: [
-            "Prepfora may use artificial intelligence to provide features such as:",
+            "Refunds and cancellations will be handled in accordance with applicable Nigerian consumer-protection law.",
+            "A refund or other appropriate remedy may be available where, for example:",
         ],
         list: [
-            "Performance insights.",
-            "Practice recommendations.",
-            "Personalized suggestions.",
-            "Question or answer explanations.",
-            "Other educational assistance.",
+            "you were charged more than once for the same purchase;",
+            "payment was taken but paid access was not provided because of a verified technical problem attributable to Prepfora;",
+            "an incorrect amount was charged;",
+            "Prepfora cannot provide a material part of the paid service purchased; or",
+            "applicable law otherwise entitles you to a refund, cancellation or other remedy.",
         ],
     },
     {
         content: [
-            "AI-generated information may contain errors or inaccuracies.",
-            "AI recommendations should be treated as educational assistance and not as a guaranteed or authoritative representation of an examination syllabus, marking scheme, examination result, or official examination requirement.",
-            "You should verify important examination information through the relevant official examination body.",
+            "A change of mind after substantial use of a digital service may not automatically qualify for a refund, except where applicable law provides otherwise.",
+            "To request a refund, contact prepforaedu@gmail.com with sufficient information for us to identify and investigate the transaction.",
+            "Approved refunds will be processed through the applicable payment process. Processing times may depend on your bank or payment provider.",
+            "Nothing in these Terms limits any refund, cancellation or other consumer right that cannot lawfully be excluded.",
         ],
     },
     {
-        title: "7. PrepPoints, Badges & Prep Credits",
+        title: "8. PrepPoints and Rewards",
         content: [
-            "Prepfora may allow users to earn PrepPoints for completing eligible activities on the platform.",
-            "Eligible activities and the number of PrepPoints awarded may change from time to time.",
-            "PrepPoints have no cash value unless Prepfora expressly states otherwise.",
-            "PrepPoints are not money, deposits, cryptocurrency, or a financial product.",
-            "Users may also earn badges for completing specified achievements or activities.",
-            "Prepfora may provide Prep Credits, which users may obtain by redeeming eligible PrepPoints. Prep Credits may be used toward eligible practice questions, mock examinations, or other Prepfora services as specified by Prepfora.",
-            "Prep Credits:",
+            "Prepfora may provide PrepPoints or other rewards to eligible users.",
+            "Unless otherwise stated:",
         ],
         list: [
-            "Are for use on Prepfora only.",
-            "Cannot be exchanged for cash unless expressly stated.",
-            "Cannot be transferred between accounts unless expressly permitted.",
-            "May have expiration dates or usage restrictions where disclosed.",
-            "Are not a cash balance or bank account.",
+            "PrepPoints are platform rewards and are not money;",
+            "they have no cash value and cannot be exchanged for cash;",
+            "they cannot be sold or transferred;",
+            "they may only be redeemed for eligible benefits made available by Prepfora; and",
+            "expiry periods or additional conditions may apply where disclosed.",
         ],
     },
     {
         content: [
-            "Prepfora reserves the right to correct, reverse, or remove PrepPoints, badges, or Prep Credits that were awarded through an error, abuse, fraud, manipulation, or violation of these Terms.",
-            "We may modify the rules for earning or using PrepPoints and Prep Credits where reasonably necessary, including to prevent abuse or maintain the sustainability of the rewards system.",
+            "You must not obtain or manipulate PrepPoints through bots, fraudulent accounts, exploits, manipulated activity or other improper methods. Fraudulently obtained points may be cancelled.",
+            "We may reasonably modify or discontinue a rewards programme. If a change materially affects already-earned rewards, we will take reasonable steps to notify affected users and handle those rewards fairly, subject to applicable law.",
         ],
     },
     {
-        title: "8. Free and Premium Plans",
+        title: "9. Intellectual Property and Acceptable Use",
         content: [
-            "Prepfora may offer both free and paid plans.",
-            "Free Plan",
-            "The free plan provides access to the features specified by Prepfora at the time of use.",
-            "Features available under the free plan may change.",
-            "Premium Plan",
-            "Prepfora may offer a paid Premium subscription for ₦3,000 per month, or another price clearly displayed at the time of purchase.",
-            "The Premium plan may provide additional practice questions, mock examinations, features, credits, or other benefits.",
-            "The exact benefits of each plan will be displayed before purchase.",
+            "Prepfora and its licensors own or have rights to the intellectual property used in the Services, including our original questions, explanations, study materials, software, graphics, branding, databases, recommendations and other original content.",
+            "We grant you a limited, personal, non-exclusive and non-transferable right to use Prepfora for lawful educational purposes.",
+            "You must not, without authorization:",
+        ],
+        list: [
+            "copy, sell or commercially redistribute Prepfora content;",
+            "systematically download or reproduce our question bank;",
+            "scrape or extract our content or data;",
+            "use Prepfora content to create an unauthorized competing product;",
+            "hack or disrupt the platform;",
+            "introduce malware or harmful code;",
+            "manipulate scores, results or PrepPoints;",
+            "create fraudulent accounts or impersonate another person;",
+            "sell or improperly transfer accounts; or",
+            "use Prepfora for fraudulent or unlawful purposes.",
+        ],
+    },
+    {
+        content: [
+            "We may investigate suspected misuse and take reasonable action where appropriate.",
+        ],
+    },
+    {
+        title: "10. Privacy and Personal Data",
+        content: [
+            "Our Privacy Policy explains what personal data we collect, why we collect it, how we use and share it, how long it may be retained, the rights available to users and how we handle children's personal data.",
+            "Please read the Privacy Policy together with these Terms.",
+            "Where consent is legally required for particular processing activities, we will seek that consent in accordance with applicable law.",
+        ],
+    },
+    {
+        title: "11. Service Availability and Changes",
+        content: [
+            "We may update, improve, replace or discontinue Prepfora features as the platform develops.",
+            "Access may occasionally be interrupted because of maintenance, security issues, technical problems or circumstances outside our reasonable control.",
+            "Where a change materially affects a paid service, we will take reasonable steps to communicate it and provide any remedy required by applicable law.",
+            "We may also update these Terms to reflect changes to Prepfora, legal requirements, security practices or our operations. Where changes are material, we will take reasonable steps to notify affected users.",
+            "The latest version will display its effective or last-updated date.",
+        ],
+    },
+    {
+        title: "12. Suspension and Termination",
+        content: [
+            "We may restrict, suspend or terminate an account where we reasonably believe this is necessary because of:",
+        ],
+        list: [
+            "fraud or attempted fraud;",
+            "hacking or security threats;",
+            "serious or repeated breaches of these Terms;",
+            "manipulation of PrepPoints, scores or platform systems;",
+            "unauthorized copying or commercial distribution of Prepfora materials;",
+            "unlawful activity; or",
+            "legal or regulatory requirements.",
+        ],
+    },
+    {
+        content: [
+            "Where appropriate, we may provide notice or an opportunity to address the issue.",
+            "If a paid account is terminated, any remaining paid access will be handled fairly and in accordance with applicable law.",
+            "You may stop using Prepfora at any time, subject to any applicable subscription or cancellation conditions.",
+        ],
+    },
+    {
+        title: "13. Third-Party Services, Liability and Consumer Rights",
+        content: [
+            "Prepfora may use or link to third-party services, including payment processors, communications providers, analytics services and external educational resources. Those services may have their own terms and privacy policies.",
+            "To the extent permitted by law, Prepfora is not responsible for independent third-party services or circumstances outside our reasonable control.",
+            "Prepfora's educational tools, readiness indicators and recommendations are preparation aids and not guarantees of examination, admission or academic outcomes.",
+            "Nothing in these Terms excludes or limits any liability, consumer right or remedy that cannot lawfully be excluded or limited.",
+        ],
+    },
+    {
+        title: "14. Complaints, Support and Contact Information",
+        content: [
+            "For account problems, technical support, billing questions, refund requests or complaints, please contact us:",
+            "Email : prepforaedu@gmail.com",
+            "We will aim to acknowledge and resolve complaints within a reasonable period, taking into account the nature of the issue.",
+            "Privacy-related enquiries should be made using the contact details provided in our Privacy Policy.",
+        ],
+    },
+    {
+        title: "15. Governing Law and Disputes",
+        content: [
+            "These Terms are governed by the laws of the Federal Republic of Nigeria, subject to any mandatory rights and protections that apply to you.",
+            "If you have a complaint or dispute, we encourage you to contact Prepfora first so that we can try to resolve it fairly and promptly.",
+            "Nothing in these Terms prevents you from exercising any right available under applicable law to approach a competent court, regulator, consumer-protection authority or other appropriate body.",
+        ],
+    },
+    {
+        title: "16. General Terms and Acceptance",
+        content: [
+            "If any part of these Terms is found to be unlawful or unenforceable, the remaining provisions will continue to apply to the extent permitted by law.",
+            "Our failure to enforce a provision immediately does not mean that we have permanently waived our right to enforce it.",
+            "These Terms, together with our Privacy Policy, applicable checkout information and any other terms expressly incorporated into them, govern your use of Prepfora.",
+            "By creating an account, purchasing a plan or otherwise accepting these Terms through Prepfora, you confirm that you have had a reasonable opportunity to read and understand them and agree to be bound by them.",
+            "Where parental or guardian consent is required by applicable law, the relevant parent or guardian must provide that consent.",
+            "Nothing in these Terms is intended to waive or restrict any statutory right that cannot legally be waived or restricted.",
         ],
     },
 ];
 
 export default function TermAndCondition() {
     return (
-        <div className=" w-full flex flex-col " >
+        <div className="w-full flex flex-col">
             <div className="flex h-full w-full flex-col items-center bg-[#EAEFFA] px-6 py-10 text-neutral-500">
                 <div className="flex w-full max-w-[886px] flex-col gap-6 rounded-2xl bg-white p-4 lg:p-10">
                     <CustomText type="display-md">
-                        Terms and Conditions
+                        PREPFORA TERMS AND CONDITIONS
                     </CustomText>
 
                     {termsContent.map((section, index) => (
-                        <div key={section.title ?? `section-${index}`} className="flex flex-col gap-2">
+                        <div key={section.title ? `${section.title}-${index}` : `section-${index}`} className="flex flex-col gap-2">
                             {section.title && (
                                 <CustomText type="display-sm">
                                     {section.title}
+                                </CustomText>
+                            )}
+
+                            {section.subtitle && (
+                                <CustomText type="headline-sm">
+                                    {section.subtitle}
                                 </CustomText>
                             )}
 

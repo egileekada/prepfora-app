@@ -118,7 +118,7 @@ export default function StartMockExamModal({
                 subjectTitles
             )}&exam=${encodeURIComponent(
                 curriculum.title
-            )}&year=2024`
+            )}&type=mock&mode=mock&year=2024`
         );
     };
 

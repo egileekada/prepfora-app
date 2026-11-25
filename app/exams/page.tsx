@@ -103,13 +103,28 @@ function ExamContent() {
             ? `${subjectsListParam.map(formatSubjectLabel).join(", ")} Practice`
             : `${formatSubjectLabel(subjectsListParam[0] || subjectParam)} Practice`);
 
-    const rawTypeParam = (
-        searchParams.get("type") ||
+    const rawExamType = (
+        searchParams.get("exam_type") ||
+        (searchParams.get("type") !== "practice" && searchParams.get("type") !== "mock"
+            ? searchParams.get("type")
+            : null) ||
         searchParams.get("exam") ||
         existingExam?.exam_type ||
         "utme"
     ).trim().toLowerCase();
-    const typeParam = rawTypeParam === "jamb" ? "utme" : rawTypeParam;
+    const typeParam = rawExamType === "jamb" ? "utme" : rawExamType;
+
+    const rawModeParam = (
+        (searchParams.get("type") === "mock" || searchParams.get("type") === "practice"
+            ? searchParams.get("type")
+            : null) ||
+        searchParams.get("mode") ||
+        searchParams.get("examinationType") ||
+        (searchParams.get("mock") === "true" ? "mock" : "") ||
+        existingExam?.type ||
+        "practice"
+    ).trim().toLowerCase();
+    const examMode: "practice" | "mock" = rawModeParam === "mock" ? "mock" : "practice";
 
     const yearParam =
         searchParams.get("year") ||
@@ -183,6 +198,7 @@ function ExamContent() {
     // Helper to persist exam info for practice hub continuation
     const saveExamToStorage = (examData: {
         id: string;
+        type?: "practice" | "mock" | string;
         subject: string;
         subjectTitle: string;
         exam_type: string;
@@ -203,6 +219,21 @@ function ExamContent() {
             localStorage.setItem(key, JSON.stringify(filtered.slice(0, 20)));
         } catch (e) {
             console.error("Failed to store recent exam:", e);
+        }
+    };
+
+    // Helper to cache questions and answers for corrections page
+    const cacheCorrectionsData = (answersToSave = savedAnswers) => {
+        if (typeof window === "undefined") return;
+        try {
+            localStorage.setItem("prepfora_corrections_questions", JSON.stringify(effectiveQuestions));
+            localStorage.setItem("prepfora_corrections_answers", JSON.stringify(answersToSave));
+            if (examinationId) {
+                localStorage.setItem(`prepfora_corrections_questions_${examinationId}`, JSON.stringify(effectiveQuestions));
+                localStorage.setItem(`prepfora_corrections_answers_${examinationId}`, JSON.stringify(answersToSave));
+            }
+        } catch (e) {
+            console.error("Failed to cache corrections in localStorage:", e);
         }
     };
 
@@ -456,7 +487,7 @@ function ExamContent() {
 
             const examPayload: ICreateExaminationPayload = {
                 user_id: userId,
-                type: "practice",
+                type: examMode,
                 subjects: subjectsListParam,
                 total_question: effectiveQuestions.length,
                 exam_year: yearParam || "2024",
@@ -472,6 +503,7 @@ function ExamContent() {
                         setExaminationId(res.data.id);
                         saveExamToStorage({
                             id: res.data.id,
+                            type: examMode,
                             subject: subjectsListParam[0] || subjectParam,
                             subjectTitle: subjectTitleParam,
                             exam_type: typeParam || "utme",
@@ -557,7 +589,7 @@ function ExamContent() {
 
         const stats = computeStats(updatedAnswers);
         const updatePayload: IUpdateExaminationPayload = {
-            type: "practice",
+            type: examMode,
             subjects: subjectsListParam,
             total_question: effectiveQuestions.length,
             total_questions_answered: stats.total_questions_answered,
@@ -575,6 +607,7 @@ function ExamContent() {
             : 0;
         saveExamToStorage({
             id: examinationId,
+            type: examMode,
             subject: subjectsListParam[0] || subjectParam,
             subjectTitle: subjectTitleParam,
             exam_type: typeParam || "utme",
@@ -800,6 +833,7 @@ function ExamContent() {
             }
 
             // 4. All subjects finished -> open summary
+            cacheCorrectionsData(nextSavedAnswers);
             setIsSummaryOpen(true);
             return;
         }
@@ -807,6 +841,7 @@ function ExamContent() {
         if (currentIndex < effectiveQuestions.length - 1) {
             setCurrentIndex((prev) => prev + 1);
         } else {
+            cacheCorrectionsData(nextSavedAnswers);
             setIsSummaryOpen(true);
         }
     };
@@ -933,6 +968,7 @@ function ExamContent() {
                     onToggleCalculator={() => setIsCalculatorOpen((prev) => !prev)}
                     onEndSession={() => {
                         persistAnswerToBackend(savedAnswers);
+                        cacheCorrectionsData(savedAnswers);
                         setIsSummaryOpen(true);
                     }}
                     onOpenNavigator={() => setIsNavigatorOpen(true)}
@@ -1113,6 +1149,16 @@ function ExamContent() {
                 totalScore={totalScore}
                 prepPoints={calculatedPrepPoints}
                 results={dynamicResults}
+                onViewCorrections={(questionNum?: number) => {
+                    cacheCorrectionsData();
+                    setIsSummaryOpen(false);
+                    const qParam = questionNum ? `&q=${questionNum}` : "";
+                    router.push(
+                        `/exams/corrections?id=${encodeURIComponent(examinationId || "")}&subjects=${encodeURIComponent(
+                            subjectsListParam.join(",")
+                        )}&type=${encodeURIComponent(typeParam)}${qParam}`
+                    );
+                }}
             />
 
             {/* On-Screen Calculator for Math exams */}
