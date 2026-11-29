@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
@@ -14,7 +12,62 @@ import useLeaderboard from "@/hooks/useLeaderboard";
 import useUser from "@/hooks/useUser";
 import useAnalytics from "@/hooks/useAnalytics";
 import useBadges from "@/hooks/useBadges";
+import useExam from "@/hooks/exam/useExam";
 import { useDashboardExam } from "@/components/feature/dashboard/dashboardContext";
+import { IExaminationReturn } from "@/types/exam";
+
+const calculateStreaks = (exams: IExaminationReturn[]) => {
+    if (!exams || exams.length === 0) {
+        return { current: 0, best: 0 };
+    }
+
+    const uniqueDays = Array.from(
+        new Set(
+            exams
+                .map((e) => e.created_at || e.updated_at)
+                .filter(Boolean)
+                .map((d) => {
+                    const dt = new Date(d as string);
+                    if (isNaN(dt.getTime())) return null;
+                    return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
+                })
+                .filter((t): t is number => t !== null)
+        )
+    ).sort((a, b) => b - a);
+
+    if (uniqueDays.length === 0) {
+        return { current: 0, best: 0 };
+    }
+
+    const ONE_DAY = 24 * 60 * 60 * 1000;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+    let current = 0;
+    if (uniqueDays[0] === today || uniqueDays[0] === today - ONE_DAY) {
+        current = 1;
+        for (let i = 1; i < uniqueDays.length; i++) {
+            if (uniqueDays[i - 1] - uniqueDays[i] === ONE_DAY) {
+                current++;
+            } else {
+                break;
+            }
+        }
+    }
+
+    let best = 1;
+    let running = 1;
+    for (let i = 1; i < uniqueDays.length; i++) {
+        if (uniqueDays[i - 1] - uniqueDays[i] === ONE_DAY) {
+            running++;
+            if (running > best) best = running;
+        } else {
+            running = 1;
+        }
+    }
+
+    return { current, best };
+};
 
 export default function PerformancePage() {
     const { selectedExam: navbarExam } = useDashboardExam();
@@ -39,6 +92,7 @@ export default function PerformancePage() {
     const { useGetLeaderboard, useGetMyLeaderboardRank } = useLeaderboard();
     const { useGetGlobalPerformance } = useAnalytics();
     const { useGetMyBadges, useGetAllBadges } = useBadges();
+    const { useGetUserExaminations } = useExam();
 
     // 1. Fetch Global Exam Performance (GET /analytics/performance/global)
     const {
@@ -54,11 +108,26 @@ export default function PerformancePage() {
     });
     const { data: allBadgesResponse } = useGetAllBadges();
 
-    const userBadges = myBadgesResponse?.data || null;
-    const allBadges = allBadgesResponse?.data || null;
+    // 3. Fetch User's Examinations (GET /examination) for streak & performance insights
+    const { data: userExamsResponse } = useGetUserExaminations(
+        {
+            user_id: userId,
+            page: 1,
+            limit: 50,
+        },
+        {
+            name: ["performance_user_examinations", userId || ""],
+            enable: Boolean(userId),
+            pagination: false,
+        }
+    );
+
+    const userBadges = useMemo(() => myBadgesResponse?.data || [], [myBadgesResponse]);
+    const allBadges = useMemo(() => allBadgesResponse?.data || [], [allBadgesResponse]);
+    const userExams = useMemo(() => userExamsResponse?.data || [], [userExamsResponse]);
     const globalPerformanceData = globalPerformanceResponse?.data || null;
 
-    // 3. Fetch Leaderboard (Top PrepChamps) for activeExam
+    // 4. Fetch Leaderboard (Top PrepChamps) for activeExam
     const {
         data: leaderboardResponse,
         isLoading: isLeaderboardLoading,
@@ -77,7 +146,7 @@ export default function PerformancePage() {
         }
     );
 
-    // 4. Fetch authenticated user's leaderboard rank (GET /leaderboard/me)
+    // 5. Fetch authenticated user's leaderboard rank (GET /leaderboard/me)
     const { data: myRankResponse } = useGetMyLeaderboardRank(
         {
             exam_type: activeExam,
@@ -146,27 +215,39 @@ export default function PerformancePage() {
         };
     }, [leaderboardResponse, myRankResponse, userProfile]);
 
-    const totalStudents = leaderboardResponse?.pagination?.total || 30000;
+    const streaks = useMemo(() => calculateStreaks(userExams), [userExams]);
+    const totalStudents = leaderboardResponse?.pagination?.total || 0;
     const userRank = currentUserData?.rank ?? myRankResponse?.data?.rank ?? null;
     const userPoints =
         currentUserData?.points ??
         myRankResponse?.data?.prep_points ??
         userProfile?.data?.prep_points ??
-        null;
+        0;
+    const totalExamsTaken =
+        currentUserData?.totalExams ??
+        myRankResponse?.data?.total_exams ??
+        userExams.length;
 
     return (
         <div className="w-full flex flex-col gap-6 max-w-[1400px] mx-auto pb-12 animate-fadeIn">
-            {/* 4 Top Metric / Stat Cards Linked to Leaderboard, Profile & Badges */}
+            {/* 4 Top Metric / Stat Cards Linked to Leaderboard, Profile, Exams & Badges */}
             <PerformanceStats
                 rank={userRank}
                 totalStudents={totalStudents}
                 prepPoints={userPoints}
+                totalExams={totalExamsTaken}
+                streak={streaks.current}
+                bestStreak={streaks.best}
                 badges={userBadges}
             />
 
             {/* Middle 2-Column Section: Insight & Subject Performance */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-                <PerformanceInsight />
+                <PerformanceInsight
+                    exams={userExams}
+                    streak={streaks.current}
+                    bestStreak={streaks.best}
+                />
                 <SubjectPerformanceCard
                     performanceData={globalPerformanceData}
                     isLoading={isGlobalPerformanceLoading}

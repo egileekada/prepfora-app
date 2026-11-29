@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { MOCK_SUBJECT_PERFORMANCES, SubjectPerformanceItem } from "./performanceTypes";
+import { SubjectPerformanceItem } from "./performanceTypes";
 import { IGlobalExamPerformanceResponse, IGlobalSubjectPerformance } from "@/types/analytics";
 import { IUserBadgeDetailResponse, IBadge } from "@/types/badges";
 
@@ -101,17 +101,14 @@ export default function SubjectPerformanceCard({
     // Extract subjects from global performance response
     const displayedSubjects = useMemo(() => {
         if (!performanceData) {
-            return MOCK_SUBJECT_PERFORMANCES;
+            return [];
         }
 
         const examKey = currentExam.toLowerCase() as "jamb" | "neco";
         const examPerformance = performanceData[examKey];
 
         if (!examPerformance || !Array.isArray(examPerformance.subjects)) {
-            if (currentExam === "WAEC" || currentExam === "POST-UTME") {
-                return [];
-            }
-            return MOCK_SUBJECT_PERFORMANCES;
+            return [];
         }
 
         // Map global subjects to SubjectPerformanceItem format
