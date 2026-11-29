@@ -10,6 +10,7 @@ interface ExamHeaderProps {
     showCalculator?: boolean;
     isCalculatorOpen?: boolean;
     onToggleCalculator?: () => void;
+    isEndingSession?: boolean;
 }
 
 export default function ExamHeader({
@@ -20,15 +21,23 @@ export default function ExamHeader({
     showCalculator = false,
     isCalculatorOpen = false,
     onToggleCalculator,
+    isEndingSession = false,
 }: ExamHeaderProps) {
     const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+            setSecondsLeft((prev) => {
+                if (prev <= 1) {
+                    clearInterval(interval);
+                    onEndSession();
+                    return 0;
+                }
+                return prev - 1;
+            });
         }, 1000);
         return () => clearInterval(interval);
-    }, []);
+    }, [onEndSession]);
 
     const formatTime = (totalSeconds: number) => {
         const mins = Math.floor(totalSeconds / 60);
@@ -110,10 +119,21 @@ export default function ExamHeader({
                 {/* End Session Button */}
                 <button
                     type="button"
+                    disabled={isEndingSession}
                     onClick={onEndSession}
-                    className="bg-[#059669] hover:bg-[#047857] active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center"
+                    className="bg-[#059669] hover:bg-[#047857] disabled:opacity-75 disabled:cursor-not-allowed active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                    End Session
+                    {isEndingSession ? (
+                        <>
+                            <svg className="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                            </svg>
+                            <span>Ending...</span>
+                        </>
+                    ) : (
+                        <span>End Session</span>
+                    )}
                 </button>
 
                 {/* Hamburger Menu Icon (Mobile Only) to open Question Navigator */}

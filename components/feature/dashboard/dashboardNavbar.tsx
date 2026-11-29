@@ -4,9 +4,11 @@ import { CustomButton } from "@/components/ui";
 import { ArrowDown2, NotificationBing } from "iconsax-reactjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StartPracticeModal, SubjectCardData, PracticeConfig } from "./practice";
+import NotificationsModal from "./notificationsModal";
 import { useDashboardExam } from "./dashboardContext";
 import useExam from "@/hooks/exam/useExam";
 import useUser from "@/hooks/useUser";
+import useNotifications from "@/hooks/useNotifications";
 import { ICreateExaminationPayload } from "@/types/exam";
 import { Logo } from "@/components/icons";
 import { UserAvatar } from "@/components/common";
@@ -35,6 +37,9 @@ const EXAM_OPTIONS = [
 export default function DashboardNavbar() {
     const { selectedExam, setSelectedExam } = useDashboardExam();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+    const [notificationsPage, setNotificationsPage] = useState(1);
+    const [markingNotificationId, setMarkingNotificationId] = useState<string | null>(null);
     const [selectedSubject, setSelectedSubject] = useState<SubjectCardData | null>(null);
     const [showMobileMenu, setShowMobileMenu] = useState(false);
     const mobileMenuRef = useRef<HTMLDivElement>(null);
@@ -54,11 +59,44 @@ export default function DashboardNavbar() {
     const { createExamination } = useExam();
     const { useGetProfile } = useUser();
     const { data: userProfile } = useGetProfile();
+    const { useGetNotifications, markAsRead } = useNotifications();
 
     const userId =
         userProfile?.data?.id ||
         (typeof window !== "undefined" ? localStorage.getItem("prepforauserid") : null) ||
         undefined;
+
+    const {
+        data: notificationsResponse,
+        isLoading: isNotificationsLoading,
+        isFetching: isNotificationsFetching,
+    } = useGetNotifications(
+        { page: notificationsPage, limit: 20 },
+        { enable: Boolean(userId) }
+    );
+
+    const notifications = useMemo(
+        () => notificationsResponse?.data || [],
+        [notificationsResponse]
+    );
+    const unreadNotificationsCount = useMemo(
+        () => notifications.filter((n) => !n.is_read).length,
+        [notifications]
+    );
+    const notificationsTotalPages = useMemo(() => {
+        const pagination = notificationsResponse?.pagination;
+        if (!pagination || !pagination.per_page) return 1;
+        return Math.max(1, Math.ceil(pagination.total / pagination.per_page));
+    }, [notificationsResponse]);
+
+    const handleMarkNotificationAsRead = async (notificationId: string) => {
+        try {
+            setMarkingNotificationId(notificationId);
+            await markAsRead.mutateAsync(notificationId);
+        } finally {
+            setMarkingNotificationId(null);
+        }
+    };
 
     const options = EXAM_OPTIONS;
 
@@ -195,10 +233,16 @@ export default function DashboardNavbar() {
 
                     <button
                         type="button"
-                        className="text-neutral-600 hover:text-neutral-900 transition-colors p-1 shrink-0 cursor-pointer"
+                        onClick={() => setIsNotificationsOpen(true)}
+                        className="relative text-neutral-600 hover:text-neutral-900 transition-colors p-1 shrink-0 cursor-pointer"
                         aria-label="Notifications"
                     >
                         <NotificationBing size={19} className="sm:w-[20px] sm:h-[20px]" />
+                        {unreadNotificationsCount > 0 && (
+                            <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white text-[9px] font-bold flex items-center justify-center leading-none">
+                                {unreadNotificationsCount > 9 ? "9+" : unreadNotificationsCount}
+                            </span>
+                        )}
                     </button>
 
                     <Link
@@ -248,10 +292,16 @@ export default function DashboardNavbar() {
                     </CustomButton>
                     <button
                         type="button"
-                        className="text-neutral-450 hover:text-neutral-700 transition-colors cursor-pointer"
+                        onClick={() => setIsNotificationsOpen(true)}
+                        className="relative text-neutral-450 hover:text-neutral-700 transition-colors cursor-pointer p-1"
                         aria-label="Notifications"
                     >
                         <NotificationBing size={24} />
+                        {unreadNotificationsCount > 0 && (
+                            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center leading-none">
+                                {unreadNotificationsCount > 9 ? "9+" : unreadNotificationsCount}
+                            </span>
+                        )}
                     </button>
                 </div>
             </header>
@@ -265,6 +315,19 @@ export default function DashboardNavbar() {
                 subject={selectedSubject}
                 initialExamType={options.find((item) => item.id === selectedExam)?.name}
                 onStartPractice={handleStartPractice}
+            />
+
+            <NotificationsModal
+                isOpen={isNotificationsOpen}
+                onClose={() => setIsNotificationsOpen(false)}
+                notifications={notifications}
+                isLoading={isNotificationsLoading}
+                isFetching={isNotificationsFetching}
+                onMarkAsRead={handleMarkNotificationAsRead}
+                markingId={markingNotificationId}
+                page={notificationsPage}
+                totalPages={notificationsTotalPages}
+                onPageChange={(nextPage) => setNotificationsPage(nextPage)}
             />
         </>
     );

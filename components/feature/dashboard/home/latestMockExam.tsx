@@ -11,20 +11,16 @@ export interface MockExamData {
     examId?: string;
 }
 
-const DEFAULT_MOCK_EXAM: MockExamData = {
-    title: "JAMB Exam",
-    score: 284,
-    date: "June 24, 2026",
-};
-
 interface LatestMockExamProps {
     mockExam?: MockExamData | null;
     isEmpty?: boolean;
+    isLoading?: boolean;
 }
 
 export default function LatestMockExam({
-    mockExam = DEFAULT_MOCK_EXAM,
+    mockExam = null,
     isEmpty = false,
+    isLoading = false,
 }: LatestMockExamProps) {
     const router = useRouter();
 
@@ -36,7 +32,12 @@ export default function LatestMockExam({
                 </CustomText>
             </div>
 
-            {isEmpty || !mockExam ? (
+            {isLoading ? (
+                <div className="flex-1 min-h-[160px] bg-white rounded-2xl p-6 shadow-sm border border-neutral-100/60 animate-pulse flex flex-col justify-between">
+                    <div className="h-5 w-40 bg-neutral-100 rounded-md" />
+                    <div className="h-4 w-24 bg-neutral-100 rounded-md" />
+                </div>
+            ) : isEmpty || !mockExam ? (
                 <div className="flex-1 min-h-[160px] bg-white rounded-2xl p-8 flex flex-col items-center justify-center text-center gap-3 shadow-sm border border-neutral-100">
                     <CustomText type="body-lg-bold" className="text-neutral-800">
                         You have not taken any Mock Exam

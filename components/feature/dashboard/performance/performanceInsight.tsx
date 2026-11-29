@@ -1,18 +1,30 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { IntensityLevel } from "./performanceTypes";
+import { IExaminationReturn } from "@/types/exam";
 
-const TIMELINE_BLOCKS: IntensityLevel[][] = [
-    // Row 1 (7 days)
-    ["low", "mid", "low", "mid", "low", "mid", "high"],
-    // Row 2 (7 days)
-    ["high", "high", "mid", "mid", "high", "mid", "high"],
-];
+type BlockLevel = IntensityLevel | "none";
 
-const TIME_RANGES = ["Last 14 days", "Last 30 days", "Last 90 days"];
+interface TimelineCell {
+    dateLabel: string;
+    count: number;
+    level: BlockLevel;
+}
 
-export default function PerformanceInsight() {
+const TIME_RANGES = ["Last 14 days", "Last 28 days", "Last 42 days"];
+
+interface PerformanceInsightProps {
+    exams?: IExaminationReturn[];
+    streak?: number;
+    bestStreak?: number;
+}
+
+export default function PerformanceInsight({
+    exams = [],
+    streak = 0,
+    bestStreak = 0,
+}: PerformanceInsightProps) {
     const [selectedRange, setSelectedRange] = useState("Last 14 days");
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -30,10 +42,143 @@ export default function PerformanceInsight() {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    const getIntensityColor = (level: IntensityLevel) => {
+    // Map exam counts per calendar day (YYYY-MM-DD)
+    const examsByDay = useMemo(() => {
+        const counts = new Map<string, number>();
+        exams.forEach((exam) => {
+            const rawDate = exam.created_at || exam.updated_at;
+            if (!rawDate) return;
+            const dt = new Date(rawDate);
+            if (isNaN(dt.getTime())) return;
+            const key = `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}`;
+            counts.set(key, (counts.get(key) || 0) + 1);
+        });
+        return counts;
+    }, [exams]);
+
+    // Build real heatmap rows based on selectedRange
+    const timelineRows = useMemo<TimelineCell[][]>(() => {
+        const totalDays =
+            selectedRange === "Last 42 days"
+                ? 42
+                : selectedRange === "Last 28 days"
+                ? 28
+                : 14;
+
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const cells: TimelineCell[] = [];
+
+        for (let i = totalDays - 1; i >= 0; i--) {
+            const day = new Date(today);
+            day.setDate(today.getDate() - i);
+            const key = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
+            const count = examsByDay.get(key) || 0;
+
+            let level: BlockLevel = "none";
+            if (count >= 3) level = "high";
+            else if (count === 2) level = "mid";
+            else if (count === 1) level = "low";
+
+            cells.push({
+                dateLabel: day.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                }),
+                count,
+                level,
+            });
+        }
+
+        const rows: TimelineCell[][] = [];
+        for (let i = 0; i < cells.length; i += 7) {
+            rows.push(cells.slice(i, i + 7));
+        }
+        return rows;
+    }, [examsByDay, selectedRange]);
+
+    // Derive Current Pace from real last 7 days vs previous 7 days
+    const paceInsight = useMemo(() => {
+        const ONE_DAY = 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        let thisWeek = 0;
+        let lastWeek = 0;
+
+        exams.forEach((exam) => {
+            const rawDate = exam.created_at || exam.updated_at;
+            if (!rawDate) return;
+            const ts = new Date(rawDate).getTime();
+            if (isNaN(ts)) return;
+            const diffDays = (now - ts) / ONE_DAY;
+            if (diffDays <= 7) thisWeek++;
+            else if (diffDays <= 14) lastWeek++;
+        });
+
+        if (exams.length === 0) {
+            return {
+                heading: "Getting Started",
+                body: "Take your first practice or mock exam to start tracking your study pace.",
+            };
+        }
+
+        if (thisWeek > lastWeek) {
+            const pct =
+                lastWeek > 0
+                    ? Math.round(((thisWeek - lastWeek) / lastWeek) * 100)
+                    : 100;
+            return {
+                heading: "Gaining Momentum",
+                body:
+                    lastWeek > 0
+                        ? `You completed ${thisWeek} exam${thisWeek > 1 ? "s" : ""} this week — ${pct}% more than last week.`
+                        : `You completed ${thisWeek} exam${thisWeek > 1 ? "s" : ""} this week. Keep up this great start!`,
+            };
+        }
+
+        if (thisWeek === lastWeek && thisWeek > 0) {
+            return {
+                heading: "Steady Pace",
+                body: `You completed ${thisWeek} exam${thisWeek > 1 ? "s" : ""} this week, matching last week's pace.`,
+            };
+        }
+
+        return {
+            heading: "Time to Practice",
+            body:
+                lastWeek > 0
+                    ? `You completed ${thisWeek} exam${thisWeek === 1 ? "" : "s"} this week vs ${lastWeek} last week. Try a quick session!`
+                    : `You have ${exams.length} total exam${exams.length > 1 ? "s" : ""} completed. Practice today to build momentum!`,
+        };
+    }, [exams]);
+
+    // Derive Daily Habit from real streak & bestStreak
+    const habitInsight = useMemo(() => {
+        if (streak >= 3) {
+            return {
+                heading: "Consistent",
+                body: `${streak}-day practice streak${bestStreak > streak ? ` (Best: ${bestStreak} days)` : ""}`,
+            };
+        }
+        if (streak > 0) {
+            return {
+                heading: "Building Habit",
+                body: `${streak}-day practice streak${bestStreak > streak ? ` · Personal best: ${bestStreak} days` : ""}`,
+            };
+        }
+        return {
+            heading: "Start a Streak",
+            body:
+                bestStreak > 0
+                    ? `Personal best: ${bestStreak} day${bestStreak > 1 ? "s" : ""}. Practice today to restart!`
+                    : "Practice daily to build your study streak",
+        };
+    }, [streak, bestStreak]);
+
+    const getIntensityColor = (level: BlockLevel) => {
+        if (level === "none") return "bg-[#F1F5F9]";
         if (level === "low") return "bg-[#C7D9FA]";
         if (level === "mid") return "bg-[#4F82F1]";
-        return "bg-[#0B2564]"; // high intensity dark navy
+        return "bg-[#0B2564]";
     };
 
     return (
@@ -77,7 +222,7 @@ export default function PerformanceInsight() {
                                         setSelectedRange(range);
                                         setIsDropdownOpen(false);
                                     }}
-                                    className={`w-full text-left px-3.5 py-1.5 text-xs transition-colors ${
+                                    className={`w-full text-left px-3.5 py-1.5 text-xs transition-colors cursor-pointer ${
                                         selectedRange === range
                                             ? "bg-primary-50 text-primary-300 font-bold"
                                             : "text-neutral-700 hover:bg-neutral-50"
@@ -100,10 +245,10 @@ export default function PerformanceInsight() {
                             Current Pace
                         </span>
                         <h4 className="text-sm font-bold text-neutral-900 mt-1">
-                            Gaining Momentum
+                            {paceInsight.heading}
                         </h4>
                         <p className="text-xs text-neutral-600 leading-relaxed mt-1">
-                            You are studying 12% more than last week. Keep this pace to reach your 85% goal faster.
+                            {paceInsight.body}
                         </p>
                     </div>
                 </div>
@@ -115,10 +260,10 @@ export default function PerformanceInsight() {
                             Daily Habit
                         </span>
                         <h4 className="text-sm font-bold text-neutral-900 mt-1">
-                            Consistent
+                            {habitInsight.heading}
                         </h4>
                         <p className="text-xs text-neutral-600 leading-relaxed mt-1">
-                            8-day practice streak
+                            {habitInsight.body}
                         </p>
                     </div>
                 </div>
@@ -148,15 +293,16 @@ export default function PerformanceInsight() {
                     </div>
                 </div>
 
-                {/* Heatmap 14 Blocks (7 x 2) */}
+                {/* Heatmap Blocks (7 columns per row) */}
                 <div className="flex flex-col gap-2 my-1">
-                    {TIMELINE_BLOCKS.map((row, rIdx) => (
+                    {timelineRows.map((row, rIdx) => (
                         <div key={rIdx} className="grid grid-cols-7 gap-2.5">
-                            {row.map((level, cIdx) => (
+                            {row.map((cell, cIdx) => (
                                 <div
                                     key={cIdx}
+                                    title={`${cell.dateLabel}: ${cell.count} exam${cell.count === 1 ? "" : "s"}`}
                                     className={`h-9 rounded-xl transition-transform hover:scale-105 ${getIntensityColor(
-                                        level
+                                        cell.level
                                     )}`}
                                 />
                             ))}

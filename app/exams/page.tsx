@@ -15,7 +15,11 @@ import { ExamQuestion, Option } from "@/components/feature/exam/mockExamData";
 import type { NavigatorSection } from "@/components/feature/exam/questionNavigator";
 import useExam from "@/hooks/exam/useExam";
 import useUser from "@/hooks/useUser";
-import { ICreateExaminationPayload, IUpdateExaminationPayload } from "@/types/exam";
+import {
+    ICreateExaminationPayload,
+    IUpdateExaminationPayload,
+    IEndExaminationResponse,
+} from "@/types/exam";
 
 function ExamContent() {
     const router = useRouter();
@@ -29,6 +33,7 @@ function ExamContent() {
         useGetMultiSubjectQuestions,
         createExamination,
         updateExamination,
+        endExamination,
         useGetUserExaminations,
         useGetExaminationById,
     } = useExam();
@@ -326,6 +331,8 @@ function ExamContent() {
         message: string;
     } | null>(null);
     const [isSummaryOpen, setIsSummaryOpen] = useState<boolean>(false);
+    const [isEndingExam, setIsEndingExam] = useState<boolean>(false);
+    const [endExamData, setEndExamData] = useState<IEndExaminationResponse | null>(null);
     const [isNavigatorOpen, setIsNavigatorOpen] = useState<boolean>(false);
 
     // Track section completion and enforce sequential subject progression
@@ -572,7 +579,7 @@ function ExamContent() {
     };
 
     // Save answered question using PUT /examination/{id} (update_examination_examination__id__put)
-    const persistAnswerToBackend = (updatedAnswers: Record<number, string>) => {
+    const persistAnswerToBackend = async (updatedAnswers: Record<number, string>) => {
         if (!examinationId) return;
 
         // Persist answers locally for instant retrieval when resuming
@@ -620,19 +627,58 @@ function ExamContent() {
         });
 
         setSaveStatus("saving");
-        updateExamination
-            .mutateAsync({ id: examinationId, data: updatePayload })
-            .then(() => {
-                setSaveStatus("saved");
-                if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-                saveTimerRef.current = setTimeout(() => {
-                    setSaveStatus("idle");
-                }, 2000);
-            })
-            .catch((err) => {
-                console.error("Failed to update examination progress:", err);
+        try {
+            await updateExamination.mutateAsync({ id: examinationId, data: updatePayload });
+            setSaveStatus("saved");
+            if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+            saveTimerRef.current = setTimeout(() => {
                 setSaveStatus("idle");
-            });
+            }, 2000);
+        } catch (err) {
+            console.error("Failed to update examination progress:", err);
+            setSaveStatus("idle");
+        }
+    };
+
+    // End Examination using POST /examination/{id}/end (end_examination_examination__id__end_post)
+    const handleEndExam = async (answersToUse = savedAnswers) => {
+        if (isEndingExam) return;
+        setIsEndingExam(true);
+
+        try {
+            // 1. Ensure latest answers are persisted and corrections cached
+            await persistAnswerToBackend(answersToUse);
+            cacheCorrectionsData(answersToUse);
+
+            // 2. Call POST /examination/{id}/end to conclude the examination session
+            const targetExamId = examinationId || existingExaminationId;
+            if (targetExamId) {
+                const res = await endExamination.mutateAsync(targetExamId);
+                if (res?.data) {
+                    setEndExamData(res.data);
+                    if (res.data.examination) {
+                        saveExamToStorage({
+                            id: res.data.examination.id,
+                            type: res.data.examination.type || examMode,
+                            subject: res.data.examination.subjects?.[0] || subjectsListParam[0] || subjectParam,
+                            subjectTitle: subjectTitleParam,
+                            exam_type: res.data.examination.exam_type || typeParam || "utme",
+                            exam_year: res.data.examination.exam_year || yearParam || "2024",
+                            total_question: res.data.examination.total_question ?? effectiveQuestions.length,
+                            total_questions_answered: res.data.examination.total_questions_answered,
+                            total_score: res.data.score ?? res.data.examination.total_score ?? 0,
+                            percent: 100,
+                            updated_at: new Date().toISOString(),
+                        });
+                    }
+                }
+            }
+        } catch (err) {
+            console.error("Failed to end examination session:", err);
+        } finally {
+            setIsEndingExam(false);
+            setIsSummaryOpen(true);
+        }
     };
 
     const currentQuestion = effectiveQuestions[currentIndex] || effectiveQuestions[0];
@@ -832,17 +878,15 @@ function ExamContent() {
                 return;
             }
 
-            // 4. All subjects finished -> open summary
-            cacheCorrectionsData(nextSavedAnswers);
-            setIsSummaryOpen(true);
+            // 4. All subjects finished -> end exam
+            handleEndExam(nextSavedAnswers);
             return;
         }
 
         if (currentIndex < effectiveQuestions.length - 1) {
             setCurrentIndex((prev) => prev + 1);
         } else {
-            cacheCorrectionsData(nextSavedAnswers);
-            setIsSummaryOpen(true);
+            handleEndExam(nextSavedAnswers);
         }
     };
 
@@ -966,11 +1010,8 @@ function ExamContent() {
                     showCalculator={isMathSubject}
                     isCalculatorOpen={isCalculatorOpen}
                     onToggleCalculator={() => setIsCalculatorOpen((prev) => !prev)}
-                    onEndSession={() => {
-                        persistAnswerToBackend(savedAnswers);
-                        cacheCorrectionsData(savedAnswers);
-                        setIsSummaryOpen(true);
-                    }}
+                    onEndSession={() => handleEndExam(savedAnswers)}
+                    isEndingSession={isEndingExam || endExamination.isPending}
                     onOpenNavigator={() => setIsNavigatorOpen(true)}
                 />
 
@@ -1145,7 +1186,7 @@ function ExamContent() {
                 isOpen={isSummaryOpen}
                 onClose={() => setIsSummaryOpen(false)}
                 subjectTitle={subjectTitleParam}
-                score={scoreCount}
+                score={endExamData?.score !== undefined ? endExamData.score : scoreCount}
                 totalScore={totalScore}
                 prepPoints={calculatedPrepPoints}
                 results={dynamicResults}

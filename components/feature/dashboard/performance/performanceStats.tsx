@@ -1,51 +1,92 @@
 "use client";
 
 import React from "react";
-import { MOCK_PERFORMANCE_STATS, PerformanceStat } from "./performanceTypes";
+import { PerformanceStat } from "./performanceTypes";
+import { IUserBadgeDetailResponse } from "@/types/badges";
 
 interface PerformanceStatsProps {
     stats?: PerformanceStat[];
     rank?: number | null;
     totalStudents?: number | null;
     prepPoints?: number | null;
+    totalExams?: number | null;
     streak?: number | null;
+    bestStreak?: number | null;
+    badges?: IUserBadgeDetailResponse[] | null;
 }
 
 export default function PerformanceStats({
     stats: propStats,
-    rank,
-    totalStudents,
-    prepPoints,
-    streak,
+    rank = null,
+    totalStudents = 0,
+    prepPoints = 0,
+    totalExams = 0,
+    streak = 0,
+    bestStreak = 0,
+    badges = [],
 }: PerformanceStatsProps) {
-    const stats = React.useMemo(() => {
-        const base = propStats || MOCK_PERFORMANCE_STATS;
-        return base.map((item) => {
-            if (item.iconType === "rank" && rank !== undefined) {
-                const total = totalStudents || 30000;
-                return {
-                    ...item,
-                    value: rank && rank > 0 ? `#${rank}` : "Unranked",
-                    subUnit: `/${total.toLocaleString()} Students`,
-                    footerText: rank && rank > 0 ? (rank <= 10 ? "Top 10 PrepChamp!" : "Keep practicing to climb!") : "Take an exam to earn rank",
-                };
-            }
-            if (item.iconType === "points" && prepPoints !== undefined && prepPoints !== null) {
-                return {
-                    ...item,
-                    value: prepPoints.toLocaleString(),
-                    subUnit: "points",
-                };
-            }
-            if (item.iconType === "streak" && streak !== undefined && streak !== null) {
-                return {
-                    ...item,
-                    value: String(streak),
-                };
-            }
-            return item;
-        });
-    }, [propStats, rank, totalStudents, prepPoints, streak]);
+    const stats = React.useMemo<PerformanceStat[]>(() => {
+        if (propStats) return propStats;
+
+        const safePoints = prepPoints ?? 0;
+        const safeStreak = streak ?? 0;
+        const safeBestStreak = bestStreak ?? 0;
+        const safeTotalExams = totalExams ?? 0;
+        const safeTotalStudents = totalStudents ?? 0;
+        const badgeList = badges ?? [];
+        const badgeCount = badgeList.length;
+        const latestBadgeTitle = badgeList[0]?.badge?.title;
+
+        return [
+            {
+                title: "National Rank",
+                value: rank && rank > 0 ? `#${rank}` : "Unranked",
+                subUnit:
+                    safeTotalStudents > 0
+                        ? `/${safeTotalStudents.toLocaleString()} Students`
+                        : undefined,
+                footerText:
+                    rank && rank > 0
+                        ? rank <= 10
+                            ? "Top 10 PrepChamp!"
+                            : "Keep practicing to climb!"
+                        : "Take an exam to earn rank",
+                iconType: "rank",
+            },
+            {
+                title: "Practice Streak",
+                value: String(safeStreak),
+                subUnit: safeStreak === 1 ? "day" : "days",
+                footerText:
+                    safeBestStreak > 0
+                        ? `Personal Best: ${safeBestStreak} day${safeBestStreak > 1 ? "s" : ""}`
+                        : "Start practicing to build a streak",
+                iconType: "streak",
+            },
+            {
+                title: "PrepPoints",
+                value: safePoints.toLocaleString(),
+                subUnit: "points",
+                footerText:
+                    safeTotalExams > 0
+                        ? `Across ${safeTotalExams} completed exam${safeTotalExams > 1 ? "s" : ""}`
+                        : "Earn points by taking exams",
+                iconType: "points",
+            },
+            {
+                title: "Recently Earned Badges",
+                value: String(badgeCount),
+                subUnit: badgeCount === 1 ? "badge" : "badges",
+                footerText: latestBadgeTitle
+                    ? `Latest: ${latestBadgeTitle}`
+                    : badgeCount > 0
+                    ? `${badgeCount} badge${badgeCount > 1 ? "s" : ""} unlocked`
+                    : "Take exams to earn badges",
+                iconType: "badges",
+            },
+        ];
+    }, [propStats, rank, totalStudents, prepPoints, totalExams, streak, bestStreak, badges]);
+
     const renderIcon = (type: PerformanceStat["iconType"]) => {
         if (type === "rank") {
             return (
@@ -94,22 +135,65 @@ export default function PerformanceStats({
         }
 
         if (type === "badges") {
+            if (badges && badges.length > 0) {
+                const colors = [
+                    { bg: "bg-[#EF4444]", border: "border-red-300", text: "text-white" },
+                    { bg: "bg-[#F59E0B]", border: "border-amber-300", text: "text-white" },
+                    { bg: "bg-[#10B981]", border: "border-emerald-300", text: "text-white" },
+                    { bg: "bg-[#6366F1]", border: "border-indigo-300", text: "text-white" },
+                    { bg: "bg-[#EA580C]", border: "border-orange-400", text: "text-white" },
+                ];
+                return (
+                    <div className="flex items-center gap-2">
+                        {badges.slice(0, 3).map((item, idx) => {
+                            const badge = item.badge;
+                            if (badge.image && (badge.image.startsWith("http") || badge.image.startsWith("/"))) {
+                                return (
+                                    <div
+                                        key={badge.id || idx}
+                                        title={`${badge.title}${badge.description ? `: ${badge.description}` : ""}`}
+                                        className="w-8 h-8 rounded-full overflow-hidden border border-amber-300 shadow-xs flex items-center justify-center bg-amber-50"
+                                    >
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                            src={badge.image}
+                                            alt={badge.title}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </div>
+                                );
+                            }
+                            const color = colors[idx % colors.length];
+                            const initials = badge.title
+                                ? badge.title
+                                      .split(" ")
+                                      .map((w) => w[0])
+                                      .slice(0, 2)
+                                      .join("")
+                                      .toUpperCase()
+                                : "★";
+                            return (
+                                <div
+                                    key={badge.id || idx}
+                                    title={`${badge.title}${badge.description ? `: ${badge.description}` : ""}`}
+                                    className={`w-8 h-8 rounded-full ${color.bg} ${color.text} ${color.border} font-extrabold text-[10px] flex items-center justify-center shadow-xs border cursor-pointer hover:scale-105 transition-transform`}
+                                >
+                                    {initials}
+                                </div>
+                            );
+                        })}
+                    </div>
+                );
+            }
+
             return (
                 <div className="flex items-center gap-2">
-                    {/* Badge 1: Red % badge */}
-                    <div className="w-8 h-8 rounded-full bg-[#EF4444] text-white font-extrabold text-xs flex items-center justify-center shadow-xs border border-red-300">
-                        %
-                    </div>
-                    {/* Badge 2: Gold medal */}
-                    <div className="w-8 h-8 rounded-full bg-[#F59E0B] text-white flex items-center justify-center shadow-xs border border-amber-300">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                            <circle cx="12" cy="12" r="8" fill="#FDE047" />
-                            <path d="M12 7l1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4z" fill="#D97706" />
+                    <div className="w-8 h-8 rounded-full border-2 border-dashed border-neutral-300 flex items-center justify-center text-neutral-400">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
                         </svg>
-                    </div>
-                    {/* Badge 3: NEW starburst badge */}
-                    <div className="w-8 h-8 rounded-full bg-[#EA580C] text-white font-extrabold text-[9px] flex items-center justify-center shadow-xs border border-orange-400">
-                        NEW
                     </div>
                 </div>
             );
@@ -146,7 +230,7 @@ export default function PerformanceStats({
                         )}
                     </div>
 
-                    <span className="text-xs text-neutral-500 font-medium">
+                    <span className="text-xs text-neutral-500 font-medium truncate">
                         {stat.footerText}
                     </span>
                 </div>

@@ -9,34 +9,19 @@ export interface ActivityItem {
     time: string;
 }
 
-const DEFAULT_ACTIVITIES: ActivityItem[] = [
-    {
-        name: "Earned 500 PrepPoints",
-        body: "Completed Physics Mock Exam with 82% score.",
-        time: "2h ago",
-    },
-    {
-        name: 'Unlocked "Early Bird" Badge',
-        body: "Practiced English Grammar before 6:00 AM.",
-        time: "6h ago",
-    },
-    {
-        name: "Rank Up: Nationwide #42",
-        body: "You moved up 4 places in the JAMB leaderboard!",
-        time: "Yesterday",
-    },
-];
-
 interface RecentActivitiesProps {
     activities?: ActivityItem[];
     isEmpty?: boolean;
+    isLoading?: boolean;
 }
 
 export default function RecentActivities({
-    activities = DEFAULT_ACTIVITIES,
+    activities = [],
     isEmpty = false,
+    isLoading = false,
 }: RecentActivitiesProps) {
     const router = useRouter();
+    const showEmpty = !isLoading && (isEmpty || activities.length === 0);
 
     return (
         <section className="flex-1 flex flex-col gap-4">
@@ -46,7 +31,13 @@ export default function RecentActivities({
                 </CustomText>
             </div>
 
-            {isEmpty ? (
+            {isLoading ? (
+                <div className="flex w-full gap-4 flex-col p-6 rounded-2xl bg-white shadow-sm border border-neutral-100/60 animate-pulse min-h-[220px]">
+                    {[1, 2, 3].map((i) => (
+                        <div key={i} className="h-12 bg-neutral-100 rounded-xl" />
+                    ))}
+                </div>
+            ) : showEmpty ? (
                 <div className="flex-1 min-h-[220px] bg-white rounded-2xl p-8 flex flex-col items-center justify-center text-center gap-3 shadow-sm border border-neutral-100">
                     <CustomText type="body-lg-bold" className="text-neutral-800">
                         No activities yet
@@ -67,16 +58,16 @@ export default function RecentActivities({
                 <div className="flex w-full gap-5 flex-col p-6 rounded-2xl bg-white shadow-sm border border-neutral-100/60 justify-between flex-1">
                     {activities.map((item, index) => (
                         <div
-                            key={index}
+                            key={`${item.name}-${index}`}
                             className={`flex w-full flex-col gap-1.5 ${
                                 index !== activities.length - 1 ? "pb-4 border-b border-neutral-100" : ""
                             }`}
                         >
-                            <div className="flex w-full justify-between items-center">
+                            <div className="flex w-full justify-between items-center gap-2">
                                 <CustomText type="body-sm-bold" className="text-neutral-900 font-bold text-sm">
                                     {item.name}
                                 </CustomText>
-                                <span className="text-xs text-neutral-400 font-normal">
+                                <span className="text-xs text-neutral-400 font-normal shrink-0">
                                     {item.time}
                                 </span>
                             </div>

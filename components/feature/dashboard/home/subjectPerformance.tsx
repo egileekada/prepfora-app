@@ -12,47 +12,19 @@ export interface SubjectItem {
     textColor: string;
 }
 
-const DEFAULT_SUBJECTS: SubjectItem[] = [
-    {
-        name: "English Language",
-        percent: 60,
-        focus: "Focus on: Calculus & Geometry",
-        color: "bg-[#3B82F6]",
-        textColor: "text-[#3B82F6]",
-    },
-    {
-        name: "Mathematics",
-        percent: 0,
-        focus: "Focus on: Calculus & Geometry",
-        color: "bg-neutral-300",
-        textColor: "text-neutral-400",
-    },
-    {
-        name: "Biology",
-        percent: 95,
-        focus: "Focus on: Calculus & Geometry",
-        color: "bg-[#10B981]",
-        textColor: "text-[#10B981]",
-    },
-    {
-        name: "Physics",
-        percent: 35,
-        focus: "Focus on: Calculus & Geometry",
-        color: "bg-[#EF4444]",
-        textColor: "text-[#EF4444]",
-    },
-];
-
 interface SubjectPerformanceProps {
     subjects?: SubjectItem[];
     isEmpty?: boolean;
+    isLoading?: boolean;
 }
 
 export default function SubjectPerformance({
-    subjects = DEFAULT_SUBJECTS,
+    subjects = [],
     isEmpty = false,
+    isLoading = false,
 }: SubjectPerformanceProps) {
     const router = useRouter();
+    const showEmpty = !isLoading && (isEmpty || subjects.length === 0);
 
     return (
         <section className="flex-1 flex flex-col gap-4">
@@ -60,7 +32,7 @@ export default function SubjectPerformance({
                 <CustomText type="title-md" className="font-bold text-neutral-900">
                     Subject Performance
                 </CustomText>
-                {!isEmpty && (
+                {!showEmpty && (
                     <Link
                         href="/dashboard/performance"
                         className="hidden md:block text-xs font-semibold text-neutral-600 hover:text-neutral-900 transition-colors"
@@ -70,7 +42,16 @@ export default function SubjectPerformance({
                 )}
             </div>
 
-            {isEmpty ? (
+            {isLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 animate-pulse">
+                    {[1, 2, 3, 4].map((i) => (
+                        <div
+                            key={i}
+                            className="h-[108px] bg-white border border-neutral-100 rounded-2xl p-4"
+                        />
+                    ))}
+                </div>
+            ) : showEmpty ? (
                 <div className="flex-1 min-h-[220px] bg-white rounded-2xl p-8 flex flex-col items-center justify-center text-center gap-3 shadow-sm border border-neutral-100">
                     <CustomText type="body-lg-bold" className="text-neutral-800">
                         No subject performance to show
@@ -91,14 +72,14 @@ export default function SubjectPerformance({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                     {subjects.map((item, index) => (
                         <div
-                            key={index}
+                            key={`${item.name}-${index}`}
                             className="flex flex-col justify-between gap-3 p-4 bg-white border border-[#DCE6F8] rounded-2xl shadow-sm hover:border-primary-300 transition-colors"
                         >
-                            <div className="flex justify-between items-center">
-                                <CustomText type="body-sm-bold" className="text-neutral-800 font-semibold">
+                            <div className="flex justify-between items-center gap-2">
+                                <CustomText type="body-sm-bold" className="text-neutral-800 font-semibold truncate">
                                     {item.name}
                                 </CustomText>
-                                <span className={`text-sm font-bold ${item.textColor}`}>
+                                <span className={`text-sm font-bold shrink-0 ${item.textColor}`}>
                                     {item.percent}%
                                 </span>
                             </div>
@@ -111,7 +92,7 @@ export default function SubjectPerformance({
                                 />
                             </div>
 
-                            <CustomText type="body-sm" className="text-neutral-500 text-xs">
+                            <CustomText type="body-sm" className="text-neutral-500 text-xs truncate">
                                 {item.focus}
                             </CustomText>
                         </div>
