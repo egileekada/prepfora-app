@@ -83,6 +83,28 @@ export interface IUpdateExaminationPayload {
     exam_type?: "waec" | "utme" | "neco" | "post-utme" | string | null;
 }
 
+export interface ISubjectScoreBreakdown {
+    subject: string;
+    score: number;
+    total: number;
+    percentage: number;
+}
+
+export interface IBadgeResponse {
+    id: string;
+    name: string;
+    description: string;
+    icon?: string | null;
+}
+
+export interface IEndExaminationResponse {
+    examination: IExaminationReturn;
+    score: number;
+    is_jamb: boolean;
+    subject_breakdown?: ISubjectScoreBreakdown[] | null;
+    newly_earned_badges?: IBadgeResponse[];
+}
+
 export interface IExaminationReturn {
     id: string;
     user_id: string;

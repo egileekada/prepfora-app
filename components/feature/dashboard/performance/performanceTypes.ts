@@ -39,14 +39,14 @@ export const MOCK_PERFORMANCE_STATS: PerformanceStat[] = [
     },
     {
         title: "Practice Streak",
-        value: "12",
+        value: "0",
         subUnit: "days",
-        footerText: "Personal Best: 20 days",
+        footerText: "Personal Best: 0 days",
         iconType: "streak",
     },
     {
         title: "PrepPoints",
-        value: "4000",
+        value: "0",
         subUnit: "points",
         footerText: "500 earned this week",
         iconType: "points",
