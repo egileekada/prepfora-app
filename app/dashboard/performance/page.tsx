@@ -12,6 +12,8 @@ import {
 } from "@/components/feature";
 import useLeaderboard from "@/hooks/useLeaderboard";
 import useUser from "@/hooks/useUser";
+import useAnalytics from "@/hooks/useAnalytics";
+import useBadges from "@/hooks/useBadges";
 import { useDashboardExam } from "@/components/feature/dashboard/dashboardContext";
 
 export default function PerformancePage() {
@@ -35,8 +37,28 @@ export default function PerformancePage() {
         undefined;
 
     const { useGetLeaderboard, useGetMyLeaderboardRank } = useLeaderboard();
+    const { useGetGlobalPerformance } = useAnalytics();
+    const { useGetMyBadges, useGetAllBadges } = useBadges();
 
-    // 1. Fetch Leaderboard (Top PrepChamps) for activeExam
+    // 1. Fetch Global Exam Performance (GET /analytics/performance/global)
+    const {
+        data: globalPerformanceResponse,
+        isLoading: isGlobalPerformanceLoading,
+    } = useGetGlobalPerformance({
+        type: selectedType ? (selectedType as "practice" | "mock") : undefined,
+    });
+
+    // 2. Fetch User's Badges (GET /badges/me) and all system badges (GET /badges)
+    const { data: myBadgesResponse } = useGetMyBadges({
+        enable: Boolean(userId),
+    });
+    const { data: allBadgesResponse } = useGetAllBadges();
+
+    const userBadges = myBadgesResponse?.data || null;
+    const allBadges = allBadgesResponse?.data || null;
+    const globalPerformanceData = globalPerformanceResponse?.data || null;
+
+    // 3. Fetch Leaderboard (Top PrepChamps) for activeExam
     const {
         data: leaderboardResponse,
         isLoading: isLeaderboardLoading,
@@ -55,7 +77,7 @@ export default function PerformancePage() {
         }
     );
 
-    // 2. Fetch authenticated user's leaderboard rank
+    // 4. Fetch authenticated user's leaderboard rank (GET /leaderboard/me)
     const { data: myRankResponse } = useGetMyLeaderboardRank(
         {
             exam_type: activeExam,
@@ -134,17 +156,26 @@ export default function PerformancePage() {
 
     return (
         <div className="w-full flex flex-col gap-6 max-w-[1400px] mx-auto pb-12 animate-fadeIn">
-            {/* 4 Top Metric / Stat Cards Linked to Leaderboard & Profile */}
+            {/* 4 Top Metric / Stat Cards Linked to Leaderboard, Profile & Badges */}
             <PerformanceStats
                 rank={userRank}
                 totalStudents={totalStudents}
                 prepPoints={userPoints}
+                badges={userBadges}
             />
 
             {/* Middle 2-Column Section: Insight & Subject Performance */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                 <PerformanceInsight />
-                <SubjectPerformanceCard />
+                <SubjectPerformanceCard
+                    performanceData={globalPerformanceData}
+                    isLoading={isGlobalPerformanceLoading}
+                    selectedExam={activeExam}
+                    onExamChange={(exam) => setActiveExam(exam)}
+                    userBadges={userBadges}
+                    allBadges={allBadges}
+                    userPoints={userPoints}
+                />
             </div>
 
             {/* Leaderboard: Top 10 PrepChamps linked to GET /leaderboard */}

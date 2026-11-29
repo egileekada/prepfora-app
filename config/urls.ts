@@ -18,5 +18,10 @@ export const URLS = {
     EXAMINATION: "/examination",
     LEADERBOARD: "/leaderboard",
     LEADERBOARD_ME: "/leaderboard/me",
+
+    ANALYTICS_PERFORMANCE_GLOBAL: "/analytics/performance/global",
+    BADGES: "/badges",
+    BADGES_ME: "/badges/me",
+    NOTIFICATIONS: "/notifications",
 };
 

@@ -21,6 +21,7 @@ import {
     ICreateExaminationPayload, 
     IUpdateExaminationPayload, 
     IExaminationReturn,
+    IEndExaminationResponse,
     IQuestionMultipleResponse 
 } from "@/types/exam";
 
@@ -288,6 +289,27 @@ const useExam = () => {
         },
     });
 
+    const endExamination = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await httpService.post<{
+                success: boolean;
+                message: string;
+                data: IEndExaminationResponse;
+            }>(`${URLS.EXAMINATION}/${id}/end`);
+            return response.data;
+        },
+        onError: (error: AxiosError<ApiErrorResponse>) => handleApiError(error),
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: [URLS.EXAMINATION] });
+            queryClient.invalidateQueries({ queryKey: ["user_examinations_paginated"] });
+            queryClient.invalidateQueries({ queryKey: ["user_examinations_summary"] });
+            queryClient.invalidateQueries({ queryKey: ["user_mock_examinations"] });
+            queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+            queryClient.invalidateQueries({ queryKey: ["leaderboard_me"] });
+            queryClient.invalidateQueries({ queryKey: [URLS.USER_PROFILE] });
+        },
+    });
+
     const useGetUserExaminations = (
         params?: {
             user_id?: string;
@@ -396,6 +418,7 @@ const useExam = () => {
         createExamination,
         updateExamination,
         deleteExamination,
+        endExamination,
         setPage,
         page
     };

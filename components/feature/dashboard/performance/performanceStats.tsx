@@ -2,6 +2,7 @@
 
 import React from "react";
 import { MOCK_PERFORMANCE_STATS, PerformanceStat } from "./performanceTypes";
+import { IUserBadgeDetailResponse } from "@/types/badges";
 
 interface PerformanceStatsProps {
     stats?: PerformanceStat[];
@@ -9,6 +10,7 @@ interface PerformanceStatsProps {
     totalStudents?: number | null;
     prepPoints?: number | null;
     streak?: number | null;
+    badges?: IUserBadgeDetailResponse[] | null;
 }
 
 export default function PerformanceStats({
@@ -17,6 +19,7 @@ export default function PerformanceStats({
     totalStudents,
     prepPoints,
     streak,
+    badges,
 }: PerformanceStatsProps) {
     const stats = React.useMemo(() => {
         const base = propStats || MOCK_PERFORMANCE_STATS;
@@ -43,9 +46,23 @@ export default function PerformanceStats({
                     value: String(streak),
                 };
             }
+            if (item.iconType === "badges" && badges !== undefined) {
+                const count = badges?.length ?? 0;
+                let footer = "Take exams to earn badges";
+                if (count > 0 && badges && badges[0]) {
+                    const latest = badges[0];
+                    footer = latest.badge?.title ? `Latest: ${latest.badge.title}` : `${count} badge${count > 1 ? "s" : ""} unlocked`;
+                }
+                return {
+                    ...item,
+                    value: String(count),
+                    subUnit: count === 1 ? "badge" : "badges",
+                    footerText: footer,
+                };
+            }
             return item;
         });
-    }, [propStats, rank, totalStudents, prepPoints, streak]);
+    }, [propStats, rank, totalStudents, prepPoints, streak, badges]);
     const renderIcon = (type: PerformanceStat["iconType"]) => {
         if (type === "rank") {
             return (
@@ -94,6 +111,71 @@ export default function PerformanceStats({
         }
 
         if (type === "badges") {
+            if (badges && badges.length > 0) {
+                const colors = [
+                    { bg: "bg-[#EF4444]", border: "border-red-300", text: "text-white" },
+                    { bg: "bg-[#F59E0B]", border: "border-amber-300", text: "text-white" },
+                    { bg: "bg-[#10B981]", border: "border-emerald-300", text: "text-white" },
+                    { bg: "bg-[#6366F1]", border: "border-indigo-300", text: "text-white" },
+                    { bg: "bg-[#EA580C]", border: "border-orange-400", text: "text-white" },
+                ];
+                return (
+                    <div className="flex items-center gap-2">
+                        {badges.slice(0, 3).map((item, idx) => {
+                            const badge = item.badge;
+                            if (badge.image && (badge.image.startsWith("http") || badge.image.startsWith("/"))) {
+                                return (
+                                    <div
+                                        key={badge.id || idx}
+                                        title={`${badge.title}${badge.description ? `: ${badge.description}` : ""}`}
+                                        className="w-8 h-8 rounded-full overflow-hidden border border-amber-300 shadow-xs flex items-center justify-center bg-amber-50"
+                                    >
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                            src={badge.image}
+                                            alt={badge.title}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </div>
+                                );
+                            }
+                            const color = colors[idx % colors.length];
+                            const initials = badge.title
+                                ? badge.title
+                                      .split(" ")
+                                      .map((w) => w[0])
+                                      .slice(0, 2)
+                                      .join("")
+                                      .toUpperCase()
+                                : "★";
+                            return (
+                                <div
+                                    key={badge.id || idx}
+                                    title={`${badge.title}${badge.description ? `: ${badge.description}` : ""}`}
+                                    className={`w-8 h-8 rounded-full ${color.bg} ${color.text} ${color.border} font-extrabold text-[10px] flex items-center justify-center shadow-xs border cursor-pointer hover:scale-105 transition-transform`}
+                                >
+                                    {initials}
+                                </div>
+                            );
+                        })}
+                    </div>
+                );
+            }
+
+            if (badges && badges.length === 0) {
+                return (
+                    <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full border-2 border-dashed border-neutral-300 flex items-center justify-center text-neutral-400">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="8" x2="12" y2="12" />
+                                <line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                        </div>
+                    </div>
+                );
+            }
+
             return (
                 <div className="flex items-center gap-2">
                     {/* Badge 1: Red % badge */}
