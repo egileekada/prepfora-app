@@ -16,12 +16,18 @@ import {
     UserProfileData,
 } from "@/components/feature";
 import useUser from "@/hooks/useUser";
+import useBadges from "@/hooks/useBadges";
 import { IUniversity } from "@/types/auth";
 
 export default function ProfilePage() {
     const { useGetProfile, useGetUniversity, updateProfile, uploadProfilePicture } = useUser();
+    const { useGetMyBadges } = useBadges();
     const { data: profileResponse } = useGetProfile();
     const { data: universityResponse } = useGetUniversity();
+    const user = profileResponse?.data;
+    const { data: myBadgesResponse, isLoading: isBadgesLoading } = useGetMyBadges({
+        enable: Boolean(user?.id),
+    });
 
     // Modal Visibility States
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
@@ -79,15 +85,26 @@ export default function ProfilePage() {
             }));
     }, [universityResponse?.data?.universities]);
 
-    // Construct User Profile with API data
-    const user = profileResponse?.data;
-
+    // Construct User Profile with API data & GET /badges/me
     const profile: UserProfileData = useMemo(() => {
         const exams = user?.examinations?.length
             ? user.examinations.map((e) => e.toUpperCase())
             : INITIAL_USER_PROFILE.examTypes;
 
         const currentGoal = user?.current_expectation || "Score 350+";
+        const myBadges = myBadgesResponse?.data || [];
+
+        const formattedBadges: UserProfileData["badges"] = myBadges.map((item) => ({
+            id: item.badge.id,
+            name: item.badge.title,
+            description: item.badge.description,
+            image: item.badge.image,
+            earnedAt: item.earned_at,
+            isEarned: true,
+            type: "percent",
+        }));
+
+        const latestBadgeTitle = myBadges[0]?.badge?.title;
 
         return {
             firstName: user?.first_name || "Jane",
@@ -98,7 +115,9 @@ export default function ProfilePage() {
             stateOfResidence: user?.state || "Lagos State",
             universityOfInterest: user?.university || "Obafemi Awolowo University",
             walletBalance: user?.prep_points ?? 4000,
-            currentBadge: user?.best_score ? `${user.best_score}% Top Score` : "Current Badge",
+            currentBadge:
+                latestBadgeTitle ||
+                (user?.best_score ? `${user.best_score} Best Score` : "No badge yet"),
             avatarUrl: user?.profile_picture || "",
             examTypes: exams,
             goals: [
@@ -117,9 +136,9 @@ export default function ProfilePage() {
                             : "Score 350+",
                 },
             ],
-            badges: INITIAL_USER_PROFILE.badges,
+            badges: formattedBadges,
         };
-    }, [user]);
+    }, [user, myBadgesResponse]);
 
     // Handlers using PATCH /auth/me
     const handleUpdateGoals = (waecGoal: string, jambGoal: string) => {
@@ -167,7 +186,7 @@ export default function ProfilePage() {
             />
 
             {/* Badges Section */}
-            <BadgesSection badges={profile.badges} />
+            <BadgesSection badges={profile.badges} isLoading={isBadgesLoading} />
 
             {/* Edit Personal Info Modal (One modal for Personal Section, Email Not Editable) */}
             <EditPersonalInfoModal
