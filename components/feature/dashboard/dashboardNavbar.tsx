@@ -21,12 +21,12 @@ const EXAM_OPTIONS = [
         id: "jamb",
     },
     {
-        name: "WAEC",
-        id: "waec",
-    },
-    {
         name: "POST UTME",
         id: "post-utme",
+    },
+    {
+        name: "WAEC",
+        id: "waec",
     },
     {
         name: "NECO",

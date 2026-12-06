@@ -7,6 +7,7 @@ export const URLS = {
     REGISTER: "/auth/register",
     GOOGLE: "/auth/google",
     USER_PROFILE: "/auth/me",
+    USER_BEST_SCORE: "/users/me/best-score",
     UPLOAD: "/upload",
     OTP: "/auth/validate-otp",
     REFRESH_TOKEN: "/auth/refresh-token",
