@@ -307,6 +307,7 @@ const useExam = () => {
             queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
             queryClient.invalidateQueries({ queryKey: ["leaderboard_me"] });
             queryClient.invalidateQueries({ queryKey: [URLS.USER_PROFILE] });
+            queryClient.invalidateQueries({ queryKey: [URLS.USER_BEST_SCORE] });
         },
     });
 

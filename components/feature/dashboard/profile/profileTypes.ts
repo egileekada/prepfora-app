@@ -1,3 +1,13 @@
+export interface ProfileBadgeItem {
+    id: string;
+    name: string;
+    description?: string;
+    image?: string;
+    earnedAt?: string | null;
+    isEarned?: boolean;
+    type: "percent" | "medal" | "faded";
+}
+
 export interface UserProfileData {
     firstName: string;
     lastName: string;
@@ -14,11 +24,7 @@ export interface UserProfileData {
         exam: string;
         goal: string;
     }[];
-    badges: {
-        id: string;
-        name: string;
-        type: "percent" | "medal" | "faded";
-    }[];
+    badges: ProfileBadgeItem[];
 }
 
 export const INITIAL_USER_PROFILE: UserProfileData = {
@@ -30,16 +36,12 @@ export const INITIAL_USER_PROFILE: UserProfileData = {
     stateOfResidence: "Lagos State",
     universityOfInterest: "Obafemi Awolowo University",
     walletBalance: 4000,
-    currentBadge: "Current Badge",
+    currentBadge: "No badge yet",
     avatarUrl: "",
     examTypes: ["WAEC", "JAMB"],
     goals: [
         { exam: "WAEC", goal: "Get at least 5 A's" },
         { exam: "JAMB", goal: "Score 350+" },
     ],
-    badges: [
-        { id: "1", name: "Badge Name", type: "percent" },
-        { id: "2", name: "Badge Name", type: "percent" },
-        { id: "3", name: "Badge Name", type: "faded" },
-    ],
+    badges: [],
 };

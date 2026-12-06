@@ -64,6 +64,11 @@ export interface IUserProfile {
     referral_code?: string | null;
 }
 
+export interface IUserBestScoreResponse {
+    user_id: string;
+    best_score: number;
+}
+
 export interface IUpdateUserPayload {
     first_name?: string | null;
     last_name?: string | null;
@@ -75,4 +80,4 @@ export interface IUpdateUserPayload {
     current_examination_date?: string | null;
     profile_picture?: string | null;
     referral_code?: string | null;
-}
+}

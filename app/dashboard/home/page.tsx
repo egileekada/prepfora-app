@@ -135,13 +135,18 @@ export default function DashboardHome() {
         return clean === "utme" ? "jamb" : clean;
     }, [navbarExam]);
 
-    const { useGetProfile } = useUser();
+    const { useGetProfile, useGetBestScore } = useUser();
     const { data: profileResponse } = useGetProfile();
     const profile = profileResponse?.data;
     const userId =
         profile?.id ||
         (typeof window !== "undefined" ? localStorage.getItem("prepforauserid") : null) ||
         undefined;
+
+    const isJambExam = activeExam === "jamb";
+    const { data: bestScoreResponse } = useGetBestScore({
+        enable: Boolean(userId) && isJambExam,
+    });
 
     const { useGetLeaderboard, useGetMyLeaderboardRank } = useLeaderboard();
     const { useGetGlobalPerformance } = useAnalytics();
@@ -220,8 +225,8 @@ export default function DashboardHome() {
 
     const firstName = profile?.first_name || "there";
 
-    // Derive stats from real endpoint data
-    const bestScore = myRankData?.best_score ?? profile?.best_score ?? 0;
+    // Derive stats from real endpoint data (Best Score strictly from GET /users/me/best-score for JAMB mock only)
+    const bestScore = isJambExam ? (bestScoreResponse?.data?.best_score ?? 0) : 0;
     const prepPoints = myRankData?.prep_points ?? profile?.prep_points ?? 0;
     const totalExamsTaken = myRankData?.total_exams ?? recentExams.length;
     const averageScore = myRankData?.average_score ?? 0;
@@ -265,11 +270,11 @@ export default function DashboardHome() {
                         const color = colors[idx % colors.length];
                         const initials = badge.title
                             ? badge.title
-                                  .split(" ")
-                                  .map((w) => w[0])
-                                  .slice(0, 2)
-                                  .join("")
-                                  .toUpperCase()
+                                .split(" ")
+                                .map((w) => w[0])
+                                .slice(0, 2)
+                                .join("")
+                                .toUpperCase()
                             : "★";
                         return (
                             <div
@@ -294,13 +299,18 @@ export default function DashboardHome() {
         {
             name: "Best Score",
             mobileName: "Readiness Score",
-            value: String(bestScore),
-            mobileValue: `${readinessPercent}%`,
-            unit: "/400",
-            mobileUnit: "/100",
-            body: bestScore > 0 ? "Your best all-time score" : "No exams taken yet",
-            mobileBody:
-                totalExamsTaken > 0
+            value: isJambExam ? String(bestScore) : "--",
+            mobileValue: isJambExam ? `${readinessPercent}` : "--",
+            unit: isJambExam ? "/400" : "",
+            mobileUnit: isJambExam ? "/100" : "",
+            body: !isJambExam
+                ? "Available for JAMB Mock only"
+                : bestScore > 0
+                    ? "Your best JAMB mock score"
+                    : "No JAMB mock exams taken yet",
+            mobileBody: !isJambExam
+                ? "Available for JAMB Mock only"
+                : totalExamsTaken > 0
                     ? `Based on ${totalExamsTaken} exam${totalExamsTaken > 1 ? "s" : ""}`
                     : "You have not taken any exams",
             icon: <StarIcon className="w-10 h-10 sm:w-11 sm:h-11" />,
@@ -453,10 +463,10 @@ export default function DashboardHome() {
         const rawDate = latest.created_at || latest.updated_at;
         const formattedDate = rawDate
             ? new Date(rawDate).toLocaleDateString("en-US", {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-              })
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+            })
             : "Recently";
 
         const examTypeTitle = (latest.exam_type || "Mock").toUpperCase();

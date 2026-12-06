@@ -4,7 +4,7 @@ import { handleApiError } from "@/config/handleApiError";
 import httpService from "@/config/httpService";
 import { showSuccess } from "@/config/toast";
 import { URLS } from "@/config/urls";
-import { IAuthUser, IFileUploadResponse, IUpdateUserPayload, IUserProfile } from "@/types/auth";
+import { IAuthUser, IFileUploadResponse, IUpdateUserPayload, IUserBestScoreResponse, IUserProfile } from "@/types/auth";
 // import { IWaitlist } from "@/types/waitlist";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
@@ -12,7 +12,7 @@ import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import * as Yup from "yup";
-import { useFetchData, useUnsecureFetchDataNoCache } from "./useFetchData";
+import { useFetchData, useFetchDataNoCache, useUnsecureFetchDataNoCache } from "./useFetchData";
 
 const useUser = () => {
 
@@ -129,6 +129,19 @@ const useUser = () => {
         });
     };
 
+    const useGetBestScore = (options?: { enable?: boolean }) => {
+        return useFetchDataNoCache<{
+            success: boolean;
+            message: string;
+            data: IUserBestScoreResponse | null;
+            pagination: any;
+        }>({
+            endpoint: URLS.USER_BEST_SCORE,
+            name: [URLS.USER_BEST_SCORE],
+            enable: options?.enable ?? true,
+        });
+    };
+
     const formik = useFormik<IAuthUser>({
         initialValues: {
             first_name: "",
@@ -185,6 +198,7 @@ const useUser = () => {
         uploadProfilePicture,
         updateUser,
         useGetProfile,
+        useGetBestScore,
         useGetUniversity,
         setPage,
         page
